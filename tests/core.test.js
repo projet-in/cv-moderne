@@ -1,0 +1,17 @@
+const fs=require('fs'),assert=require('assert'),path=require('path');
+const html=fs.readFileSync(path.join(__dirname,'../docs/index.html'),'utf8');
+const core=html.split('/*CORE_START*/')[1].split('/*CORE_END*/')[0];
+const api=new Function(core+';return{TEMPLATES,createBlank,createExample,moveItem,parseImport,normalizeCv,formatMonth,dateRange,fullName,esc,lines};')();
+assert.strictEqual(api.TEMPLATES.length,4);
+const blank=api.createBlank('Test');assert.strictEqual(blank.template,'modern');assert(blank.id);
+const ex=api.createExample();assert.match(ex.name,/Exemple fictif/);assert.strictEqual(api.fullName(ex),'Camille Exemple');
+assert.strictEqual(api.dateRange(ex.experiences[0]),'mars 2022 — Aujourd’hui');
+const arr=['a','b','c'];api.moveItem(arr,2,-1);assert.deepStrictEqual(arr,['a','c','b']);
+api.moveItem(arr,0,-1);assert.deepStrictEqual(arr,['a','c','b']);
+const imported=api.parseImport(JSON.stringify({cvs:[ex]}));assert.strictEqual(imported.length,1);
+assert.strictEqual(api.normalizeCv({template:'inconnu',color:'rouge'}).template,'modern');
+assert.strictEqual(api.esc('<b>"x"</b>'),'&lt;b&gt;&quot;x&quot;&lt;/b&gt;');
+assert.deepStrictEqual(api.lines(' a \n\n b '),['a','b']);
+assert.strictEqual(api.formatMonth('2026-12'),'déc. 2026');
+assert.throws(()=>api.parseImport('{"cvs":[]}'));
+console.log('core tests OK (12 assertions groups)');

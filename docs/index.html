@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6d28d9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CV moderne">
+<title>CV moderne — créez votre CV</title>
+<style>
+:root{--violet:#6d28d9;--violet2:#9333ea;--ink:#171321;--muted:#6b6478;--line:#e7e1f2;--bg:#f4f1fa;--card:#fff;--ok:#087f5b;--danger:#c92a2a;--radius:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #c4b5fd;outline-offset:2px}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.topbar-in{max-width:1440px;margin:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--violet),#db2777);color:#fff;display:grid;place-items:center;font-weight:900;letter-spacing:-.04em;box-shadow:0 8px 22px #6d28d955}
+.brand h1{font-size:20px;line-height:1;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.top-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 14px;font-weight:700;min-height:44px}
+.btn:hover{border-color:#c4b5fd}.btn.primary{background:linear-gradient(135deg,var(--violet),var(--violet2));color:#fff;border:0;box-shadow:0 8px 20px #6d28d944}
+.btn.ghost{background:#f5f0ff;color:var(--violet);border-color:#e9d5ff}.btn.danger{color:var(--danger)}.btn.small{padding:7px 10px;min-height:38px;font-size:13px}
+.layout{max-width:1440px;margin:auto;display:grid;grid-template-columns:minmax(360px,520px) 1fr;gap:18px;padding:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 35px #2e10650d}
+.editor{padding:16px;align-self:start}.preview-wrap{padding:16px;overflow:auto;min-height:70vh}
+.mobile-tabs{display:none;gap:8px;margin:0 0 12px}.mobile-tabs button{flex:1}
+.notice{background:#fff7e6;border:1px solid #ffe1a8;color:#7a4b00;border-radius:14px;padding:11px 12px;font-size:13px;line-height:1.45;margin-bottom:14px}
+.saved{font-size:12px;color:var(--ok);font-weight:700}
+h2.section{font-size:16px;margin:22px 0 10px;display:flex;align-items:center;gap:8px}h2.section:first-of-type{margin-top:8px}
+h2.section::after{content:"";height:1px;background:var(--line);flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:800;color:#4b435c;margin:0 0 5px}
+input[type=text],input[type=email],input[type=tel],input[type=url],input[type=month],textarea,select{width:100%;border:1px solid #ddd4ef;border-radius:11px;padding:10px 11px;background:#fff;color:var(--ink);min-height:44px}
+textarea{min-height:82px;resize:vertical;line-height:1.45}input[type=color]{width:58px;height:44px;border:1px solid #ddd4ef;border-radius:11px;background:#fff;padding:4px}
+input[type=range]{width:100%;accent-color:var(--violet)}
+.field{margin-bottom:10px}.hint{font-size:12px;color:var(--muted);line-height:1.4}
+.item-card{border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0;background:#fcfaff}
+.item-head{display:flex;align-items:center;gap:6px;margin-bottom:10px}.item-head strong{margin-right:auto;font-size:13px;color:var(--violet)}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:900}.icon-btn:disabled{opacity:.35;cursor:not-allowed}
+.add-btn{width:100%;border:1.5px dashed #c4b5fd;background:#faf7ff;color:var(--violet);border-radius:13px;padding:11px;font-weight:800;min-height:44px}
+.template-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.template-card{text-align:left;border:2px solid var(--line);background:#fff;border-radius:15px;padding:10px;min-height:92px}
+.template-card.active{border-color:var(--violet);box-shadow:0 0 0 3px #ede9fe}
+.swatch{height:34px;border-radius:9px;margin-bottom:8px}.template-card b{display:block;font-size:13px}.template-card span{font-size:11px;color:var(--muted)}
+.color-row{display:flex;align-items:center;gap:10px;margin-top:12px}.color-row .hint{flex:1}
+.cv-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.cv-toolbar select{width:auto;flex:1;min-width:170px}
+.preview-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.preview-head h2{margin:0;font-size:17px}.preview-head span{color:var(--muted);font-size:12px}
+.zoom{display:flex;gap:6px;margin-left:auto;align-items:center}
+.stage{background:radial-gradient(circle at 20% 0,#ede9fe,transparent 35%),#e9e4f5;border-radius:16px;padding:18px;overflow:auto}
+.scaler{margin:auto;position:relative}
+.a4{width:210mm;height:297mm;background:#fff;box-shadow:0 18px 55px #2e106533;overflow:hidden;transform-origin:top left;position:absolute;left:0;top:0}
+.cv{width:100%;height:100%;font-size:10.5pt;line-height:1.42;color:#222;overflow:hidden}
+.cv h1{margin:0;line-height:1.05}.cv h2{margin:0 0 8px;font-size:11pt;letter-spacing:.12em;text-transform:uppercase}.cv h3{margin:0;font-size:11pt}.cv p{margin:0}.cv ul{margin:5px 0 0 17px;padding:0}.cv li{margin:2px 0}
+.cv .muted{color:#666}.cv .small{font-size:9pt}.cv .entry{margin:0 0 13px}.cv .entry-top{display:flex;justify-content:space-between;gap:14px}.cv .date{white-space:nowrap;font-weight:700;font-size:9pt}
+.cv .chips{display:flex;flex-wrap:wrap;gap:5px}.cv .chip{border-radius:999px;padding:3px 8px;font-size:8.5pt;font-weight:700}
+.cv .bar{height:5px;background:#e9e7ee;border-radius:99px;overflow:hidden;margin-top:4px}.cv .bar i{display:block;height:100%;border-radius:99px}
+.cv .skill{margin:0 0 8px}.cv .photo{object-fit:cover;background:#ddd}
+.cv-modern{display:grid;grid-template-columns:64mm 1fr}.cv-modern aside{color:#fff;padding:15mm 9mm}.cv-modern main{padding:15mm 12mm 12mm}
+.cv-modern .photo{width:34mm;height:34mm;border-radius:50%;border:4px solid #ffffff55;display:block;margin-bottom:8mm}
+.cv-modern h1{font-size:27pt}.cv-modern .role{font-size:13pt;font-weight:700;margin:4mm 0 7mm}.cv-modern aside h2{color:#fff;margin-top:8mm}.cv-modern aside .muted{color:#ffffffcc}.cv-modern main h2{margin-top:7mm}.cv-modern main section:first-child h2{margin-top:0}
+.cv-modern .chip{background:#ffffff26;color:#fff}.cv-modern .bar{background:#ffffff33}.cv-modern .bar i{background:#fff}
+.cv-minimal{padding:16mm 17mm}.cv-minimal header{border-bottom:2.5px solid #111;padding-bottom:7mm;display:flex;gap:8mm;align-items:center}.cv-minimal .photo{width:27mm;height:27mm;border-radius:50%;filter:grayscale(1)}
+.cv-minimal h1{font-size:30pt;letter-spacing:-.03em}.cv-minimal .role{font-size:13pt;margin-top:2mm}.cv-minimal .contact{margin-top:3mm;color:#555}
+.cv-minimal section{margin-top:8mm}.cv-minimal h2{border-bottom:1px solid #bbb;padding-bottom:2mm}.cv-minimal .cols{display:grid;grid-template-columns:1fr 1fr;gap:8mm}.cv-minimal .chip{border:1px solid #111}
+.cv-creative{padding:12mm;background:linear-gradient(145deg,#fff 55%,var(--cv-soft));position:relative}.cv-creative::before{content:"";position:absolute;width:75mm;height:75mm;border-radius:50%;background:var(--cv);opacity:.13;right:-28mm;top:-28mm}
+.cv-creative header{position:relative;display:grid;grid-template-columns:1fr 38mm;gap:8mm;align-items:center;background:#171321;color:#fff;border-radius:8mm;padding:9mm}
+.cv-creative .photo{width:36mm;height:36mm;border-radius:7mm;transform:rotate(2deg)}.cv-creative h1{font-size:29pt}.cv-creative .role{color:var(--cv-light);font-size:13pt;font-weight:800;margin-top:2mm}
+.cv-creative .body{position:relative;display:grid;grid-template-columns:1.55fr 1fr;gap:8mm;margin-top:8mm}.cv-creative section{background:#ffffffd9;border:1px solid #eee;border-radius:5mm;padding:5mm;margin-bottom:5mm}
+.cv-creative h2{color:var(--cv)}.cv-creative .chip{background:var(--cv-soft);color:var(--cv-dark)}
+.cv-classic{padding:17mm 18mm;font-family:Georgia,"Times New Roman",serif}.cv-classic header{text-align:center;border-bottom:1px solid var(--cv);padding-bottom:6mm}.cv-classic .photo{width:28mm;height:28mm;border-radius:50%;display:block;margin:0 auto 4mm}
+.cv-classic h1{font-size:28pt;font-weight:500}.cv-classic .role{color:var(--cv);font-size:13pt;font-style:italic;margin-top:2mm}.cv-classic .contact{margin-top:3mm;color:#555}
+.cv-classic section{margin-top:7mm}.cv-classic h2{text-align:center;color:var(--cv);font-weight:500}.cv-classic .cols{display:grid;grid-template-columns:1fr 1fr;gap:8mm}.cv-classic .chip{border:1px solid var(--cv);color:var(--cv)}
+.empty{color:#999;font-style:italic}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#171321;color:#fff;padding:11px 16px;border-radius:999px;box-shadow:0 12px 35px #0004;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.footer-note{max-width:1440px;margin:0 auto;padding:0 18px 28px;color:var(--muted);font-size:12px;line-height:1.5}
+@media(max-width:900px){
+ .layout{grid-template-columns:1fr;padding:12px}.mobile-tabs{display:flex}.editor,.preview-wrap{grid-column:1}
+ body[data-view=editor] .preview-wrap{display:none}body[data-view=preview] .editor{display:none}
+ .top-actions .hide-mobile{display:none}.brand p{display:none}.stage{padding:10px}
+}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.template-grid{grid-template-columns:1fr 1fr}.topbar{padding-left:12px;padding-right:12px}.btn{padding:9px 11px}.logo{width:38px;height:38px}}
+@media print{
+ @page{size:A4;margin:0}html,body{background:#fff!important}.topbar,.editor,.preview-head,.footer-note,.toast{display:none!important}
+ .layout{display:block;padding:0;margin:0;max-width:none}.preview-wrap{display:block!important;padding:0;border:0;box-shadow:none;overflow:visible}
+ .stage{padding:0;background:#fff;overflow:visible;border-radius:0}.scaler{width:210mm!important;height:297mm!important;margin:0}
+ .a4{transform:none!important;box-shadow:none;position:static}.cv{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body data-view="editor">
+<header class="topbar"><div class="topbar-in">
+ <div class="logo" aria-hidden="true">CV</div>
+ <div class="brand"><h1>CV moderne</h1><p>Créez, personnalisez et exportez votre CV — 100 % sur votre appareil.</p></div>
+ <div class="top-actions">
+  <button class="btn ghost hide-mobile" id="shareBtn" type="button">Partager</button>
+  <button class="btn" id="jsonBtn" type="button">Sauvegarde</button>
+  <button class="btn primary" id="pdfBtn" type="button">Exporter en PDF</button>
+ </div>
+</div></header>
+
+<main class="layout">
+ <section class="panel editor" aria-label="Formulaire du CV">
+  <div class="mobile-tabs" role="tablist" aria-label="Affichage">
+   <button class="btn primary" id="tabEditor" type="button">✎ Formulaire</button>
+   <button class="btn" id="tabPreview" type="button">◉ Aperçu</button>
+  </div>
+  <div class="notice"><strong>Confidentialité :</strong> aucune donnée n’est envoyée sur un serveur. Vos CV et votre photo restent dans le navigateur de cet appareil. <span class="saved" id="savedState">Sauvegarde automatique activée</span></div>
+
+  <h2 class="section">Mes CV</h2>
+  <div class="cv-toolbar">
+   <select id="cvSelect" aria-label="Choisir un CV"></select>
+   <button class="btn small" id="newCvBtn" type="button">+ Nouveau</button>
+   <button class="btn small" id="duplicateBtn" type="button">Dupliquer</button>
+   <button class="btn small danger" id="deleteCvBtn" type="button">Supprimer</button>
+  </div>
+  <div class="field"><label for="cvName">Nom de ce CV (interne)</label><input id="cvName" type="text" autocomplete="off"></div>
+  <div class="grid">
+   <button class="btn ghost" id="exampleBtn" type="button">Charger l’exemple fictif</button>
+   <button class="btn" id="blankBtn" type="button">Partir de zéro</button>
+   <button class="btn" id="exportJsonBtn" type="button">Exporter JSON</button>
+   <button class="btn" id="importJsonBtn" type="button">Importer JSON</button>
+   <input id="importFile" type="file" accept="application/json,.json" hidden>
+  </div>
+
+  <h2 class="section">Modèle et couleur</h2>
+  <div class="template-grid" id="templateGrid"></div>
+  <div class="color-row">
+   <div><label for="colorInput">Couleur principale</label><input id="colorInput" type="color" value="#6d28d9"></div>
+   <p class="hint">La couleur s’applique immédiatement au modèle choisi. Le modèle minimaliste reste noir et blanc.</p>
+  </div>
+
+  <h2 class="section">Identité</h2>
+  <div class="grid" id="identityFields"></div>
+  <div class="field">
+   <label for="photoInput">Photo (optionnelle)</label>
+   <input id="photoInput" type="file" accept="image/*">
+   <p class="hint">La photo est réduite et conservée uniquement sur cet appareil.</p>
+   <button class="btn small danger" id="removePhotoBtn" type="button">Retirer la photo</button>
+  </div>
+
+  <h2 class="section">Accroche</h2>
+  <div class="field"><label for="summaryInput">Résumé professionnel</label><textarea id="summaryInput" placeholder="En 3 à 5 lignes : votre expérience, vos forces et ce que vous recherchez."></textarea></div>
+
+  <div id="lists"></div>
+
+  <h2 class="section">Centres d’intérêt</h2>
+  <div class="field"><label for="interestsInput">Un centre d’intérêt par ligne</label><textarea id="interestsInput" placeholder="Football&#10;Photographie&#10;Bénévolat"></textarea></div>
+ </section>
+
+ <section class="panel preview-wrap" aria-label="Aperçu du CV">
+  <div class="mobile-tabs">
+   <button class="btn" id="tabEditor2" type="button">✎ Formulaire</button>
+   <button class="btn primary" id="tabPreview2" type="button">◉ Aperçu</button>
+  </div>
+  <div class="preview-head">
+   <h2>Aperçu A4</h2><span>Mise à jour en direct</span>
+   <div class="zoom"><button class="btn small" id="zoomOut" type="button" aria-label="Réduire">−</button><span id="zoomLabel">100 %</span><button class="btn small" id="zoomIn" type="button" aria-label="Agrandir">+</button><button class="btn small" id="zoomFit" type="button">Ajuster</button></div>
+  </div>
+  <div class="stage" id="stage"><div class="scaler" id="scaler"><div class="a4" id="a4"><div id="cvPreview"></div></div></div></div>
+  <p class="hint" style="margin-top:12px">Astuce PDF : touchez « Exporter en PDF », puis choisissez « Enregistrer au format PDF » / « Imprimer » selon votre appareil. Vérifiez que le format A4 est sélectionné et les marges réglées sur « Aucune » si l’option apparaît.</p>
+ </section>
+</main>
+<p class="footer-note">CV moderne fonctionne hors ligne après le premier chargement lorsque le navigateur l’autorise. Pensez à exporter une sauvegarde JSON avant de changer d’appareil ou d’effacer les données du navigateur.</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/*CORE_START*/
+"use strict";
+const TEMPLATES=[
+ {id:"modern",name:"Moderne couleur",desc:"Colonne latérale, impact immédiat",swatch:"linear-gradient(90deg,#6d28d9 38%,#f3efff 38%)"},
+ {id:"minimal",name:"Minimaliste",desc:"Noir, blanc, très lisible",swatch:"linear-gradient(180deg,#fff 62%,#111 62%)"},
+ {id:"creative",name:"Créatif",desc:"Formes douces, esprit portfolio",swatch:"linear-gradient(135deg,#171321 55%,#ec4899 55%)"},
+ {id:"classic",name:"Classique pro",desc:"Élégant et intemporel",swatch:"linear-gradient(180deg,#fff7ed,#d6b25e)"}
+];
+function uid(){return "cv-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)}
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function lines(v){return String(v||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}
+function blankEntry(kind){
+ if(kind==="experiences")return{title:"",company:"",place:"",start:"",end:"",current:false,bullets:""};
+ if(kind==="education")return{title:"",school:"",place:"",start:"",end:"",details:""};
+ if(kind==="skills")return{name:"",level:80};
+ if(kind==="languages")return{name:"",level:"Courant"};
+ if(kind==="references")return{name:"",role:"",contact:""};
+ return{};
+}
+function createBlank(name){
+ return{id:uid(),name:name||"Mon CV",template:"modern",color:"#6d28d9",
+ identity:{firstName:"",lastName:"",role:"",email:"",phone:"",city:"",website:"",linkedin:"",photo:""},
+ summary:"",experiences:[blankEntry("experiences")],education:[blankEntry("education")],
+ skills:[blankEntry("skills")],languages:[blankEntry("languages")],interests:[],references:[]};
+}
+function createExample(){
+ const cv=createBlank("Exemple fictif — à personnaliser");
+ cv.identity={firstName:"Camille",lastName:"Exemple",role:"Chargée de projets digitaux",email:"camille.exemple@email.be",phone:"+32 470 00 00 00",city:"Charleroi, Belgique",website:"camille-exemple.be",linkedin:"linkedin.com/in/camille-exemple",photo:""};
+ cv.summary="Professionnelle organisée et créative, avec 6 ans d’expérience en coordination de projets, relation client et amélioration de processus. Je transforme des besoins complexes en plans d’action clairs, mesurables et livrés dans les délais.";
+ cv.experiences=[
+  {title:"Chargée de projets",company:"Studio Nova",place:"Bruxelles",start:"2022-03",end:"",current:true,bullets:"Pilotage de 18 projets clients, de l’analyse à la livraison\nRéduction des délais moyens de 22 % grâce à un nouveau suivi hebdomadaire\nAnimation d’ateliers avec les équipes métier et techniques"},
+  {title:"Assistante de direction",company:"Groupe Horizon",place:"Namur",start:"2019-06",end:"2022-02",current:false,bullets:"Gestion d’agendas, réunions et documents confidentiels\nCréation de tableaux de bord de suivi budgétaire\nAccueil et orientation des partenaires"}];
+ cv.education=[{title:"Bachelier en gestion",school:"Haute École Exemple",place:"Charleroi",start:"2016-09",end:"2019-06",details:"Mémoire : digitalisation des processus administratifs."}];
+ cv.skills=[{name:"Gestion de projet",level:92},{name:"Communication",level:88},{name:"Excel / Google Sheets",level:82},{name:"Organisation",level:95}];
+ cv.languages=[{name:"Français",level:"Langue maternelle"},{name:"Anglais",level:"Courant"},{name:"Néerlandais",level:"Intermédiaire"}];
+ cv.interests=["Photographie","Course à pied","Bénévolat associatif"];
+ cv.references=[{name:"Alex Martin (fictif)",role:"Responsable d’équipe",contact:"Sur demande"}];
+ return cv;
+}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function moveItem(arr,index,dir){
+ if(!Array.isArray(arr))return arr;const j=index+dir;
+ if(index<0||j<0||index>=arr.length||j>=arr.length)return arr;
+ const t=arr[index];arr[index]=arr[j];arr[j]=t;return arr;
+}
+function normalizeCv(raw){
+ if(!raw||typeof raw!=="object")throw new Error("CV invalide");
+ const base=createBlank(typeof raw.name==="string"?raw.name:"CV importé");
+ const cv=Object.assign(base,clone(raw));
+ cv.id=typeof raw.id==="string"&&raw.id?raw.id:uid();
+ cv.template=TEMPLATES.some(t=>t.id===cv.template)?cv.template:"modern";
+ cv.color=/^#[0-9a-f]{6}$/i.test(cv.color||"")?cv.color:"#6d28d9";
+ cv.identity=Object.assign(base.identity,raw.identity||{});
+ ["experiences","education","skills","languages","references"].forEach(k=>{if(!Array.isArray(cv[k]))cv[k]=[]});
+ cv.interests=Array.isArray(cv.interests)?cv.interests.filter(x=>typeof x==="string"):[];
+ return cv;
+}
+function parseImport(text){
+ const data=JSON.parse(text);
+ const list=Array.isArray(data)?data:(Array.isArray(data.cvs)?data.cvs:[data]);
+ if(!list.length)throw new Error("Aucun CV dans le fichier");
+ return list.map(normalizeCv);
+}
+function formatMonth(v){
+ if(!v)return"";const m=/^(\d{4})-(\d{2})$/.exec(v);if(!m)return v;
+ const months=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+ return months[Number(m[2])-1]+" "+m[1];
+}
+function dateRange(e){const a=formatMonth(e.start),b=e.current?"Aujourd’hui":formatMonth(e.end);return[a,b].filter(Boolean).join(" — ")}
+function fullName(cv){return[cv.identity.firstName,cv.identity.lastName].filter(Boolean).join(" ")||"Votre nom"}
+function contactParts(cv){
+ const i=cv.identity;return[i.email,i.phone,i.city,i.website,i.linkedin].filter(Boolean);
+}
+/*CORE_END*/
+
+const STORAGE_KEY="cv-moderne-v1";
+let state=loadState();
+let zoom=1, saveTimer=null;
+const $=s=>document.querySelector(s);
+function loadState(){
+ try{
+  const raw=localStorage.getItem(STORAGE_KEY);
+  if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.cvs)&&p.cvs.length)return{cvs:p.cvs.map(normalizeCv),activeId:p.activeId}}
+ }catch(e){}
+ const ex=createExample();return{cvs:[ex],activeId:ex.id};
+}
+function activeCv(){return state.cvs.find(c=>c.id===state.activeId)||state.cvs[0]}
+function save(show){
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(()=>{
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));$("#savedState").textContent="✓ Enregistré sur cet appareil à "+new Date().toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});if(show)toast("CV enregistré sur cet appareil")}
+  catch(e){$("#savedState").textContent="⚠ Stockage plein : exportez une sauvegarde JSON";toast("Stockage du navigateur plein")}
+ },180);
+}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
+function setPath(obj,path,value){const p=path.split(".");let o=obj;for(let i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=value}
+function getPath(obj,path){return path.split(".").reduce((o,k)=>o&&o[k],obj)}
+
+const identityDefs=[
+ ["identity.firstName","Prénom","text","Camille"],["identity.lastName","Nom","text","Dupont"],
+ ["identity.role","Titre / poste visé","text","Électricien industriel"],["identity.email","E-mail","email","vous@email.be"],
+ ["identity.phone","Téléphone","tel","+32 …"],["identity.city","Ville","text","Charleroi"],
+ ["identity.website","Site web","text","monsite.be"],["identity.linkedin","LinkedIn / lien","text","linkedin.com/in/…"]
+];
+function renderIdentity(){
+ $("#identityFields").innerHTML=identityDefs.map(([path,label,type,ph])=>
+  `<div class="field ${path==="identity.role"?"full":""}"><label>${label}</label><input type="${type}" data-path="${path}" value="${esc(getPath(activeCv(),path)||"")}" placeholder="${esc(ph)}"></div>`).join("");
+}
+const listDefs={
+ experiences:{title:"Expériences",add:"+ Ajouter une expérience",fields:[
+  ["title","Poste","text"],["company","Entreprise","text"],["place","Lieu","text"],["start","Début","month"],["end","Fin","month"],["bullets","Missions (une par ligne)","textarea"]]},
+ education:{title:"Formations",add:"+ Ajouter une formation",fields:[
+  ["title","Diplôme / formation","text"],["school","École / organisme","text"],["place","Lieu","text"],["start","Début","month"],["end","Fin","month"],["details","Détails","textarea"]]},
+ skills:{title:"Compétences",add:"+ Ajouter une compétence",fields:[["name","Compétence","text"],["level","Niveau (%)","range"]]},
+ languages:{title:"Langues",add:"+ Ajouter une langue",fields:[["name","Langue","text"],["level","Niveau","select"]]},
+ references:{title:"Références (optionnel)",add:"+ Ajouter une référence",fields:[["name","Nom","text"],["role","Fonction / lien","text"],["contact","Contact","text"]]}
+};
+function fieldHtml(kind,index,key,label,type,value){
+ const attrs=`data-list="${kind}" data-index="${index}" data-key="${key}"`;
+ if(type==="textarea")return`<div class="field full"><label>${label}</label><textarea ${attrs}>${esc(value||"")}</textarea></div>`;
+ if(type==="range")return`<div class="field"><label>${label} : <span>${Number(value)||0}</span> %</label><input type="range" min="0" max="100" step="5" ${attrs} value="${Number(value)||0}"></div>`;
+ if(type==="select"){
+  const opts=["Débutant","Élémentaire","Intermédiaire","Courant","Avancé","Bilingue","Langue maternelle"];
+  return`<div class="field"><label>${label}</label><select ${attrs}>${opts.map(o=>`<option ${o===value?"selected":""}>${o}</option>`).join("")}</select></div>`;
+ }
+ return`<div class="field"><label>${label}</label><input type="${type}" ${attrs} value="${esc(value||"")}"></div>`;
+}
+function renderLists(){
+ const cv=activeCv();
+ $("#lists").innerHTML=Object.entries(listDefs).map(([kind,def])=>{
+  const items=cv[kind].map((item,i)=>{
+   const label=item.title||item.name||def.title.slice(0,-1)+" "+(i+1);
+   let extra="";
+   if(kind==="experiences")extra=`<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" data-list="${kind}" data-index="${i}" data-key="current" ${item.current?"checked":""} style="width:20px;height:20px"> Poste actuel</label>`;
+   return`<article class="item-card"><div class="item-head"><strong>${esc(label)}</strong>
+    <button class="icon-btn" type="button" data-move="${kind}:${i}:-1" ${i===0?"disabled":""} aria-label="Monter">↑</button>
+    <button class="icon-btn" type="button" data-move="${kind}:${i}:1" ${i===cv[kind].length-1?"disabled":""} aria-label="Descendre">↓</button>
+    <button class="icon-btn" type="button" data-delete="${kind}:${i}" aria-label="Supprimer">×</button></div>
+    <div class="grid">${def.fields.map(f=>fieldHtml(kind,i,f[0],f[1],f[2],item[f[0]])).join("")}</div>${extra}</article>`;
+  }).join("");
+  return`<h2 class="section">${def.title}</h2>${items||'<p class="hint">Aucune entrée pour le moment.</p>'}<button class="add-btn" type="button" data-add="${kind}">${def.add}</button>`;
+ }).join("");
+}
+function renderTemplates(){
+ const cv=activeCv();
+ $("#templateGrid").innerHTML=TEMPLATES.map(t=>`<button type="button" class="template-card ${cv.template===t.id?"active":""}" data-template="${t.id}" aria-pressed="${cv.template===t.id}"><div class="swatch" style="background:${t.swatch}"></div><b>${t.name}</b><span>${t.desc}</span></button>`).join("");
+ $("#colorInput").value=cv.color;
+}
+function renderCvSelect(){
+ $("#cvSelect").innerHTML=state.cvs.map(c=>`<option value="${esc(c.id)}" ${c.id===state.activeId?"selected":""}>${esc(c.name)}</option>`).join("");
+ $("#cvName").value=activeCv().name;
+}
+function renderEditor(){
+ renderCvSelect();renderTemplates();renderIdentity();renderLists();
+ $("#summaryInput").value=activeCv().summary||"";
+ $("#interestsInput").value=(activeCv().interests||[]).join("\n");
+}
+function photoHtml(cv,cls){return cv.identity.photo?`<img class="photo ${cls||""}" src="${cv.identity.photo}" alt="Photo de ${esc(fullName(cv))}">`:""}
+function contactHtml(cv,sep){const p=contactParts(cv);return p.length?p.map(esc).join(sep||" · "):'<span class="empty">vos coordonnées</span>'}
+function expHtml(cv){
+ const items=cv.experiences.filter(e=>e.title||e.company);
+ if(!items.length)return'<p class="empty">Ajoutez votre première expérience.</p>';
+ return items.map(e=>`<div class="entry"><div class="entry-top"><h3>${esc(e.title||"Poste")}</h3><span class="date">${esc(dateRange(e))}</span></div>
+ <p class="muted">${esc([e.company,e.place].filter(Boolean).join(" · "))}</p>
+ ${lines(e.bullets).length?`<ul>${lines(e.bullets).map(b=>`<li>${esc(b)}</li>`).join("")}</ul>`:""}</div>`).join("");
+}
+function eduHtml(cv){
+ const items=cv.education.filter(e=>e.title||e.school);
+ if(!items.length)return'<p class="empty">Ajoutez votre formation.</p>';
+ return items.map(e=>`<div class="entry"><div class="entry-top"><h3>${esc(e.title||"Formation")}</h3><span class="date">${esc(dateRange(e))}</span></div>
+ <p class="muted">${esc([e.school,e.place].filter(Boolean).join(" · "))}</p>${e.details?`<p>${esc(e.details)}</p>`:""}</div>`).join("");
+}
+function skillsHtml(cv,bars){
+ const items=cv.skills.filter(s=>s.name);
+ if(!items.length)return'<p class="empty">Vos compétences</p>';
+ if(bars)return items.map(s=>`<div class="skill"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(s.name)}</span><b>${Number(s.level)||0}%</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,Number(s.level)||0))}%;background:var(--cv)"></i></div></div>`).join("");
+ return`<div class="chips">${items.map(s=>`<span class="chip">${esc(s.name)}${s.level?" · "+Number(s.level)+"%":""}</span>`).join("")}</div>`;
+}
+function langHtml(cv){
+ const items=cv.languages.filter(l=>l.name);
+ return items.length?items.map(l=>`<p style="margin-bottom:5px"><b>${esc(l.name)}</b><br><span class="muted">${esc(l.level||"")}</span></p>`).join(""):'<p class="empty">Vos langues</p>';
+}
+function interestsHtml(cv){return cv.interests.length?`<div class="chips">${cv.interests.map(i=>`<span class="chip">${esc(i)}</span>`).join("")}</div>`:'<p class="empty">Vos centres d’intérêt</p>'}
+function refsHtml(cv){
+ const items=cv.references.filter(r=>r.name);
+ return items.length?items.map(r=>`<p style="margin-bottom:7px"><b>${esc(r.name)}</b>${r.role?`<br><span class="muted">${esc(r.role)}</span>`:""}${r.contact?`<br>${esc(r.contact)}`:""}</p>`).join(""):"";
+}
+function summaryHtml(cv){return cv.summary?`<p>${esc(cv.summary)}</p>`:'<p class="empty">Votre accroche professionnelle apparaîtra ici.</p>'}
+function hexToRgba(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+function renderPreview(){
+ const cv=activeCv(),color=cv.template==="minimal"?"#111111":cv.color;
+ const vars=`--cv:${color};--cv-soft:${hexToRgba(color,.12)};--cv-light:${hexToRgba(color,.75)};--cv-dark:${color}`;
+ let html="";
+ if(cv.template==="modern"){
+  html=`<div class="cv cv-modern" style="${vars}"><aside style="background:linear-gradient(180deg,${color},${hexToRgba(color,.82)})">
+   ${photoHtml(cv)}<h2>Contact</h2><p>${contactHtml(cv,"<br>")}</p>
+   <h2>Compétences</h2>${skillsHtml(cv,true)}<h2>Langues</h2>${langHtml(cv)}
+   <h2>Centres d’intérêt</h2>${interestsHtml(cv)}${refsHtml(cv)?`<h2>Références</h2>${refsHtml(cv)}`:""}</aside>
+   <main><h1 style="color:${color}">${esc(fullName(cv))}</h1><p class="role">${esc(cv.identity.role||"Poste visé")}</p>
+   <section><h2 style="color:${color}">Profil</h2>${summaryHtml(cv)}</section>
+   <section><h2 style="color:${color}">Expériences</h2>${expHtml(cv)}</section>
+   <section><h2 style="color:${color}">Formations</h2>${eduHtml(cv)}</section></main></div>`;
+ }else if(cv.template==="minimal"){
+  html=`<div class="cv cv-minimal" style="${vars}"><header>${photoHtml(cv)}<div><h1>${esc(fullName(cv))}</h1><p class="role">${esc(cv.identity.role||"Poste visé")}</p><p class="contact">${contactHtml(cv)}</p></div></header>
+   <section><h2>Profil</h2>${summaryHtml(cv)}</section><section><h2>Expériences</h2>${expHtml(cv)}</section>
+   <section><h2>Formations</h2>${eduHtml(cv)}</section>
+   <div class="cols"><section><h2>Compétences</h2>${skillsHtml(cv,false)}</section><section><h2>Langues</h2>${langHtml(cv)}</section></div>
+   <section><h2>Centres d’intérêt</h2>${interestsHtml(cv)}</section>${refsHtml(cv)?`<section><h2>Références</h2>${refsHtml(cv)}</section>`:""}</div>`;
+ }else if(cv.template==="creative"){
+  html=`<div class="cv cv-creative" style="${vars}"><header><div><h1>${esc(fullName(cv))}</h1><p class="role">${esc(cv.identity.role||"Poste visé")}</p><p style="margin-top:4mm">${contactHtml(cv,"<br>")}</p></div>${photoHtml(cv)}</header>
+   <div class="body"><div><section><h2>Profil</h2>${summaryHtml(cv)}</section><section><h2>Expériences</h2>${expHtml(cv)}</section><section><h2>Formations</h2>${eduHtml(cv)}</section></div>
+   <div><section><h2>Compétences</h2>${skillsHtml(cv,true)}</section><section><h2>Langues</h2>${langHtml(cv)}</section><section><h2>Centres d’intérêt</h2>${interestsHtml(cv)}</section>${refsHtml(cv)?`<section><h2>Références</h2>${refsHtml(cv)}</section>`:""}</div></div></div>`;
+ }else{
+  html=`<div class="cv cv-classic" style="${vars}"><header>${photoHtml(cv)}<h1>${esc(fullName(cv))}</h1><p class="role">${esc(cv.identity.role||"Poste visé")}</p><p class="contact">${contactHtml(cv)}</p></header>
+   <section><h2>Profil</h2>${summaryHtml(cv)}</section><section><h2>Expériences professionnelles</h2>${expHtml(cv)}</section>
+   <section><h2>Formations</h2>${eduHtml(cv)}</section>
+   <div class="cols"><section><h2>Compétences</h2>${skillsHtml(cv,false)}</section><section><h2>Langues</h2>${langHtml(cv)}</section></div>
+   <section><h2>Centres d’intérêt</h2>${interestsHtml(cv)}</section>${refsHtml(cv)?`<section><h2>Références</h2>${refsHtml(cv)}</section>`:""}</div>`;
+ }
+ $("#cvPreview").innerHTML=html;
+ document.title="CV — "+fullName(cv);
+ fitPreview(false);
+}
+function fitPreview(forceFit){
+ const stage=$("#stage"),a4=$("#a4"),scaler=$("#scaler");
+ const naturalW=210*96/25.4,naturalH=297*96/25.4;
+ if(forceFit||zoom===1){
+  const available=Math.max(280,stage.clientWidth-36);
+  zoom=Math.min(1,available/naturalW);
+ }
+ zoom=Math.max(.28,Math.min(1.6,zoom));
+ a4.style.transform=`scale(${zoom})`;
+ scaler.style.width=(naturalW*zoom)+"px";scaler.style.height=(naturalH*zoom)+"px";
+ $("#zoomLabel").textContent=Math.round(zoom*100)+" %";
+}
+function refresh(structure){if(structure)renderEditor();renderPreview();save(false)}
+
+document.addEventListener("input",e=>{
+ const t=e.target,cv=activeCv();
+ if(t.matches("[data-path]")){setPath(cv,t.dataset.path,t.value);renderPreview();save(false)}
+ else if(t.matches("[data-list]")){
+  const item=cv[t.dataset.list][Number(t.dataset.index)];if(!item)return;
+  item[t.dataset.key]=t.type==="checkbox"?t.checked:(t.type==="range"?Number(t.value):t.value);
+  if(t.type==="range"&&t.previousElementSibling)t.previousElementSibling.querySelector("span").textContent=t.value;
+  renderPreview();save(false);
+ }
+});
+document.addEventListener("change",e=>{
+ if(e.target.matches("[data-list][data-key=current]")){renderLists();renderPreview();save(false)}
+});
+document.addEventListener("click",e=>{
+ const cv=activeCv();
+ const tpl=e.target.closest("[data-template]");
+ if(tpl){cv.template=tpl.dataset.template;renderTemplates();renderPreview();save(false);return}
+ const add=e.target.closest("[data-add]");
+ if(add){cv[add.dataset.add].push(blankEntry(add.dataset.add));refresh(true);return}
+ const del=e.target.closest("[data-delete]");
+ if(del){const[k,i]=del.dataset.delete.split(":");cv[k].splice(Number(i),1);refresh(true);return}
+ const mv=e.target.closest("[data-move]");
+ if(mv){const[k,i,d]=mv.dataset.move.split(":");moveItem(cv[k],Number(i),Number(d));refresh(true)}
+});
+$("#summaryInput").addEventListener("input",e=>{activeCv().summary=e.target.value;renderPreview();save(false)});
+$("#interestsInput").addEventListener("input",e=>{activeCv().interests=lines(e.target.value);renderPreview();save(false)});
+$("#cvName").addEventListener("input",e=>{activeCv().name=e.target.value;renderCvSelect();$("#cvName").value=e.target.value;save(false)});
+$("#colorInput").addEventListener("input",e=>{activeCv().color=e.target.value;renderPreview();save(false)});
+$("#cvSelect").addEventListener("change",e=>{state.activeId=e.target.value;refresh(true);save(false);toast("CV chargé")});
+$("#newCvBtn").onclick=()=>{const cv=createBlank("Nouveau CV");state.cvs.push(cv);state.activeId=cv.id;refresh(true);save(true)};
+$("#duplicateBtn").onclick=()=>{const cv=clone(activeCv());cv.id=uid();cv.name+=" (copie)";state.cvs.push(cv);state.activeId=cv.id;refresh(true);save(true)};
+$("#deleteCvBtn").onclick=()=>{
+ if(state.cvs.length===1){toast("Gardez au moins un CV, ou partez de zéro");return}
+ if(!confirm("Supprimer définitivement « "+activeCv().name+" » de cet appareil ?"))return;
+ state.cvs=state.cvs.filter(c=>c.id!==state.activeId);state.activeId=state.cvs[0].id;refresh(true);save(true);
+};
+$("#blankBtn").onclick=()=>{
+ if(!confirm("Remplacer le contenu du CV actuel par un CV vierge ?"))return;
+ const old=activeCv(),cv=createBlank(old.name);cv.id=old.id;state.cvs[state.cvs.indexOf(old)]=cv;refresh(true);save(true);
+};
+$("#exampleBtn").onclick=()=>{
+ if(!confirm("Remplacer le contenu du CV actuel par l’exemple fictif ?"))return;
+ const old=activeCv(),cv=createExample();cv.id=old.id;state.cvs[state.cvs.indexOf(old)]=cv;refresh(true);save(true);
+};
+$("#photoInput").addEventListener("change",e=>{
+ const file=e.target.files[0];if(!file)return;
+ const img=new Image(),url=URL.createObjectURL(file);
+ img.onload=()=>{
+  const max=640,scale=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  activeCv().identity.photo=c.toDataURL("image/jpeg",.86);URL.revokeObjectURL(url);renderPreview();save(true);toast("Photo ajoutée");
+ };
+ img.onerror=()=>toast("Impossible de lire cette image");img.src=url;e.target.value="";
+});
+$("#removePhotoBtn").onclick=()=>{activeCv().identity.photo="";renderPreview();save(true)};
+function download(name,blob){
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+}
+function exportJson(){
+ const blob=new Blob([JSON.stringify({app:"CV moderne",version:1,exportedAt:new Date().toISOString(),cvs:state.cvs},null,2)],{type:"application/json"});
+ download("sauvegarde-cv-moderne.json",blob);toast("Sauvegarde JSON exportée");
+}
+$("#exportJsonBtn").onclick=exportJson;$("#jsonBtn").onclick=exportJson;
+$("#importJsonBtn").onclick=()=>$("#importFile").click();
+$("#importFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const imported=parseImport(await file.text());
+  imported.forEach(cv=>{cv.id=uid();state.cvs.push(cv)});
+  state.activeId=imported[0].id;refresh(true);save(true);toast(imported.length+" CV importé(s)");
+ }catch(err){alert("Import impossible : fichier JSON non reconnu.")}
+ e.target.value="";
+});
+$("#pdfBtn").onclick=()=>{renderPreview();toast("Choisissez « Enregistrer au format PDF »");setTimeout(()=>window.print(),250)};
+$("#shareBtn").onclick=async()=>{
+ const cv=activeCv();
+ const data={title:"CV — "+fullName(cv),text:"Mon CV créé avec CV moderne",url:location.href};
+ try{
+  if(navigator.share)await navigator.share(data);
+  else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);toast("Lien de l’application copié")}
+  else toast("Partage non disponible sur cet appareil");
+ }catch(e){if(e.name!=="AbortError")toast("Partage annulé ou indisponible")}
+};
+function setView(v){
+ document.body.dataset.view=v;
+ $("#tabEditor").className="btn"+(v==="editor"?" primary":"");$("#tabPreview").className="btn"+(v==="preview"?" primary":"");
+ $("#tabEditor2").className="btn"+(v==="editor"?" primary":"");$("#tabPreview2").className="btn"+(v==="preview"?" primary":"");
+ if(v==="preview")requestAnimationFrame(()=>fitPreview(true));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+$("#tabEditor").onclick=()=>setView("editor");$("#tabPreview").onclick=()=>setView("preview");
+$("#tabEditor2").onclick=()=>setView("editor");$("#tabPreview2").onclick=()=>setView("preview");
+$("#zoomIn").onclick=()=>{zoom*=1.15;fitPreview(false)};
+$("#zoomOut").onclick=()=>{zoom/=1.15;fitPreview(false)};
+$("#zoomFit").onclick=()=>fitPreview(true);
+window.addEventListener("resize",()=>fitPreview(true));
+window.addEventListener("beforeprint",()=>{document.body.dataset.view="preview";renderPreview()});
+
+/* Icône écran d'accueil générée localement, sans fichier externe. */
+(function(){
+ const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,"#6d28d9");g.addColorStop(1,"#db2777");
+ x.fillStyle=g;x.beginPath();if(x.roundRect)x.roundRect(0,0,180,180,38);else x.rect(0,0,180,180);x.fill();
+ x.fillStyle="#fff";x.font="900 72px -apple-system,Arial";x.textAlign="center";x.textBaseline="middle";x.fillText("CV",90,94);
+ const l=document.createElement("link");l.rel="apple-touch-icon";l.href=c.toDataURL("image/png");document.head.appendChild(l);
+ const f=document.createElement("link");f.rel="icon";f.href=l.href;document.head.appendChild(f);
+})();
+
+renderEditor();renderPreview();save(false);
+</script>
+</body>
+</html>
