@@ -50,6 +50,13 @@ input[type=range]{width:100%;accent-color:var(--violet)}
 .check-item:has(input:checked){border-color:var(--violet);background:#f5f0ff}
 @media(max-width:520px){.check-grid{grid-template-columns:1fr}}
 .color-row{display:flex;align-items:center;gap:10px;margin-top:12px}.color-row .hint{flex:1}
+.photo-advice{border:1px solid #ddd6fe;background:#f5f0ff;border-radius:14px;padding:12px;margin:0 0 10px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.photo-advice h3{margin:0 0 8px;font-size:14px;color:var(--violet)}
+.photo-advice ul{margin:0;padding-left:18px}.photo-advice li{margin:4px 0}
+.photo-check{margin-top:9px;background:#e6fcf5;border:1px solid #96f2d7;color:#087f5b;border-radius:10px;padding:8px 10px;font-weight:700}
+.photo-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative}
+.photo-actions label.btn{display:inline-flex;align-items:center;justify-content:center;margin:0;font-size:14px;color:#fff}
+#photoInput{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .cv-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.cv-toolbar select{width:auto;flex:1;min-width:170px}
 .preview-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.preview-head h2{margin:0;font-size:17px}.preview-head span{color:var(--muted);font-size:12px}
 .zoom{display:flex;gap:6px;margin-left:auto;align-items:center}
@@ -214,10 +221,14 @@ input[type=range]{width:100%;accent-color:var(--violet)}
   <h2 class="section">Identité</h2>
   <div class="grid" id="identityFields"></div>
   <div class="field">
-   <label for="photoInput">Photo (optionnelle)</label>
-   <input id="photoInput" type="file" accept="image/*">
-   <p class="hint">La photo est réduite et conservée uniquement sur cet appareil.</p>
-   <button class="btn small danger" id="removePhotoBtn" type="button">Retirer la photo</button>
+   <label>Photo (optionnelle)</label>
+   <div class="photo-advice" id="photoAdvice" aria-live="polite"></div>
+   <div class="photo-actions">
+    <label class="btn primary" for="photoInput" id="choosePhotoBtn">Choisir ma photo</label>
+    <input id="photoInput" type="file" accept="image/*">
+    <button class="btn small danger" id="removePhotoBtn" type="button" hidden>Retirer la photo</button>
+   </div>
+   <p class="hint">La photo est réduite et conservée uniquement sur cet appareil : aucune analyse d’image, aucun envoi de données.</p>
   </div>
 
   <h2 class="section">Accroche</h2>
@@ -362,6 +373,51 @@ function applyJobPreset(cv,jobId,opts){
  if(!summary||(prev&&summary===prev.summary)||opts.forceSummary)cv.summary=job.summary;
  else if(summary!==job.summary)res.needsSummaryConfirm=true;
  cv.jobId=job.id;cv.customJob="";return res;
+}
+
+const PHOTO_COMMON={
+ fond:"Fond neutre et clair (mur uni, extérieur flou) : évitez les fonds chargés, la voiture, la salle de bain et les photos de groupe recadrées.",
+ cadrage:"Cadrage buste ou épaules, visage bien dégagé et centré, lumière de face (près d’une fenêtre), photo récente et nette, sans filtre.",
+ eviter:"À éviter : lunettes de soleil, casquette, selfie bras tendu, photo de vacances ou de soirée, visage coupé ou trop petit dans l’image."
+};
+const PHOTO_BY_CATEGORY={
+ "Commerce":{tenue:"Tenue soignée comme pour accueillir un client : chemisier, chemise ou blazer léger, couleurs sobres. Sourire franc, posture ouverte, regard vers l’objectif.",sourire:"Sourire franc et naturel : le contact client se voit d’abord sur la photo."},
+ "Bâtiment & technique":{tenue:"Tenue propre et simple, ou tenue de travail propre et en bon état. Pas de casque ni d’EPI salissant, sauf si le poste l’exige vraiment ; visage entièrement visible.",sourire:"Sourire naturel et léger, air fiable et sérieux."},
+ "Industrie":{tenue:"Tenue propre et simple, ou tenue de travail propre sans EPI salissant. Pas de casque, pas de gants ni de lunettes de protection sur la photo : on doit bien voir votre visage.",sourire:"Sourire naturel et léger, posture droite et détendue."},
+ "Logistique":{tenue:"Tenue propre et simple, ou tenue de travail propre. Pas de casque ni de gilet fluorescent sur la photo, sauf poste très spécifique ; visage bien dégagé.",sourire:"Sourire naturel, air organisé et fiable."},
+ "Santé & social":{tenue:"Tenue sobre et rassurante, couleurs douces, pas de blouse d’hôpital ni de tenue d’un ancien employeur. Présentation nette, bijoux discrets.",sourire:"Sourire doux et bienveillant, regard chaleureux : la confiance compte autant que les compétences."},
+ "Enseignement":{tenue:"Tenue soignée mais accessible : chemise, pull fin ou blazer léger, couleurs calmes. Évitez les tenues trop formelles ou trop décontractées.",sourire:"Sourire chaleureux et posé, posture ouverte."},
+ "Administration":{tenue:"Tenue de bureau : chemise ou chemisier, blazer léger si vous en portez habituellement, couleurs sobres et présentation nette.",sourire:"Sourire naturel et professionnel, regard direct."},
+ "Informatique":{tenue:"Tenue propre et décontractée ou chemise selon l’entreprise visée. Pas de casque audio, pas d’écran ni de logo d’un ancien employeur en arrière-plan.",sourire:"Sourire naturel, air curieux et accessible."},
+ "Horeca":{tenue:"Tenue propre et nette, comme en début de service. Tablier seulement s’il fait partie du poste visé (cuisine) et s’il est impeccable ; sinon, tenue simple et soignée.",sourire:"Sourire franc et accueillant, surtout en salle et à la réception."},
+ "Services":{tenue:"Tenue propre, sobre et adaptée au contact avec le public. Évitez l’uniforme ou le logo d’un ancien employeur.",sourire:"Sourire naturel et rassurant, posture droite."}
+};
+const PHOTO_BY_JOB={
+ "vendeur":"Tenue soignée type chemisier, chemise ou blazer léger, comme en magasin. Sourire franc, posture ouverte : on doit vous imaginer accueillir un client.",
+ "caissier":"Tenue soignée et simple, sourire franc : même aux heures de pointe, l’accueil compte.",
+ "commercial":"Tenue de rendez-vous client : chemise ou chemisier, blazer léger, couleurs sobres. Sourire assuré, posture ouverte et dynamique.",
+ "receptionniste":"Tenue soignée type chemisier, chemise ou blazer léger. Sourire franc et accueillant, comme à l’arrivée d’un client.",
+ "coiffeur":"Présentation impeccable, coiffure soignée : votre photo est aussi votre vitrine. Tenue sobre qui laisse la coiffure en valeur.",
+ "agent-securite":"Tenue sobre et nette, posture droite, expression calme et rassurante. Pas d’uniforme ni de logo d’une ancienne société de gardiennage.",
+ "chauffeur-livreur":"Tenue propre et simple, sourire courtois. Jamais de photo au volant ni dans le véhicule de livraison.",
+ "cuisinier":"Tenue propre de cuisine ou tenue simple et nette ; tablier impeccable seulement s’il est pertinent pour le poste. Pas de toque si vous ne la portez pas au quotidien.",
+ "serveur":"Tenue propre et soignée comme en service, sourire franc et accueillant. Tablier seulement s’il fait partie de la tenue du poste visé.",
+ "electricien":"Tenue propre et simple, ou tenue de travail propre. Pas de casque ni d’outils à la main : visage dégagé, air rigoureux et fiable.",
+ "aide-soignant":"Tenue sobre et rassurante, couleurs douces, sourire bienveillant. Pas de blouse ni de tenue d’un établissement précédent.",
+ "infirmier":"Tenue sobre et rassurante, présentation nette, sourire doux. Pas de blouse d’hôpital ni de badge d’un ancien employeur.",
+ "developpeur":"Tenue propre et décontractée, ou chemise selon l’entreprise. Pas de casque audio, fond simple sans écrans de code derrière vous."
+};
+function photoAdvice(jobId){
+ const job=findJob(jobId);
+ if(!job)return{title:"Photo conseillée (conseils généraux)",jobTitle:"",category:"",
+  tenue:"Tenue propre et adaptée au poste visé, comme le jour d’un entretien : ni trop formelle, ni trop décontractée.",
+  sourire:"Sourire naturel, regard vers l’objectif.",
+  fond:PHOTO_COMMON.fond,cadrage:PHOTO_COMMON.cadrage,eviter:PHOTO_COMMON.eviter};
+ const cat=PHOTO_BY_CATEGORY[job.category]||{};
+ return{title:"Photo conseillée pour ce poste : "+job.title,jobTitle:job.title,category:job.category,
+  tenue:PHOTO_BY_JOB[job.id]||cat.tenue||"Tenue propre et adaptée au poste visé, comme le jour d’un entretien.",
+  sourire:cat.sourire||"Sourire naturel, regard vers l’objectif.",
+  fond:PHOTO_COMMON.fond,cadrage:PHOTO_COMMON.cadrage,eviter:PHOTO_COMMON.eviter};
 }
 
 function clone(o){return JSON.parse(JSON.stringify(o))}
@@ -525,9 +581,21 @@ function renderJobPanel(){
   +"</div>";
 }
 function renderJobs(){renderJobSelect();renderJobPanel();$("#customJob").value=activeCv().customJob||""}
+function renderPhotoAdvice(){
+ const cv=activeCv(),a=photoAdvice(cv.jobId),hasPhoto=!!cv.identity.photo;
+ $("#photoAdvice").innerHTML="<h3>"+esc(a.title)+"</h3><ul>"
+  +"<li><strong>Tenue :</strong> "+esc(a.tenue)+"</li>"
+  +"<li><strong>Expression :</strong> "+esc(a.sourire)+"</li>"
+  +"<li><strong>Fond :</strong> "+esc(a.fond)+"</li>"
+  +"<li><strong>Cadrage :</strong> "+esc(a.cadrage)+"</li>"
+  +"<li>"+esc(a.eviter)+"</li></ul>"
+  +(hasPhoto?'<p class="photo-check">✓ Photo ajoutée — vérifiez : nette, récente, fond neutre, visage bien visible et tenue adaptée au poste.</p>':"");
+ $("#choosePhotoBtn").textContent=hasPhoto?"Changer ma photo":"Choisir ma photo";
+ $("#removePhotoBtn").hidden=!hasPhoto;
+}
 
 function renderEditor(){
- renderCvSelect();renderTemplates();renderJobs();renderIdentity();renderLists();
+ renderCvSelect();renderTemplates();renderJobs();renderIdentity();renderPhotoAdvice();renderLists();
  $("#summaryInput").value=activeCv().summary||"";
  $("#interestsInput").value=(activeCv().interests||[]).join("\n");
 }
@@ -741,11 +809,11 @@ $("#photoInput").addEventListener("change",e=>{
   const max=640,scale=Math.min(1,max/Math.max(img.width,img.height));
   const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-  activeCv().identity.photo=c.toDataURL("image/jpeg",.86);URL.revokeObjectURL(url);renderPreview();save(true);toast("Photo ajoutée");
+  activeCv().identity.photo=c.toDataURL("image/jpeg",.86);URL.revokeObjectURL(url);renderPhotoAdvice();renderPreview();save(true);toast("Photo ajoutée");
  };
  img.onerror=()=>toast("Impossible de lire cette image");img.src=url;e.target.value="";
 });
-$("#removePhotoBtn").onclick=()=>{activeCv().identity.photo="";renderPreview();save(true)};
+$("#removePhotoBtn").onclick=()=>{activeCv().identity.photo="";renderPhotoAdvice();renderPreview();save(true)};
 function download(name,blob){
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);

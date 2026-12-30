@@ -96,3 +96,31 @@ assert(mig.skills.every(s=>s.level===null),'le 80 % par défaut disparaît');
 const mig2=api3.normalizeCv({skills:[{name:'Excel',level:92},{name:'Rigueur',level:80},{name:'excel',level:50}]});
 assert.deepStrictEqual(mig2.skills,[{name:'Excel',level:92},{name:'Rigueur',level:null}]);
 console.log('compétences tests OK (séparées, niveau optionnel, migration)');
+
+// --- Conseils photo selon le poste (2026-12-30) ---
+const api4=new Function(core+';return{JOBS,photoAdvice};')();
+const gen=api4.photoAdvice('');
+assert.match(gen.title,/conseils généraux/);
+assert.match(gen.fond,/neutre/);assert.match(gen.cadrage,/buste/);assert.match(gen.eviter,/lunettes de soleil/);
+assert.strictEqual(api4.photoAdvice('inconnu').jobTitle,'');
+const vend=api4.photoAdvice('vendeur');
+assert.match(vend.title,/Photo conseillée pour ce poste : Vendeur/);
+assert.match(vend.tenue,/chemisier|blazer/);assert.match(vend.tenue,/Sourire franc/);
+const ouvr=api4.photoAdvice('ouvrier-production');
+assert.match(ouvr.tenue,/tenue de travail propre/);assert.match(ouvr.tenue,/Pas de casque/);
+const elec2=api4.photoAdvice('electricien');
+assert.match(elec2.tenue,/Pas de casque/);
+const sante=api4.photoAdvice('aide-soignant');
+assert.match(sante.tenue,/sobre et rassurante/);assert.match(sante.sourire,/bienveillant/);
+const bureau=api4.photoAdvice('secretaire');
+assert.match(bureau.tenue,/chemise ou chemisier/);
+const horeca=api4.photoAdvice('serveur');
+assert.match(horeca.tenue,/Tablier seulement/);
+api4.JOBS.forEach(j=>{
+ const a=api4.photoAdvice(j.id);
+ assert(a.tenue&&a.sourire&&a.fond&&a.cadrage&&a.eviter,'conseils photo incomplets '+j.id);
+ assert.strictEqual(a.category,j.category);
+});
+assert(html.includes('id="photoAdvice"')&&html.includes('Choisir ma photo'),'encadré conseils + bouton photo');
+assert(html.includes('Photo ajoutée — vérifiez'),'rappel après ajout de la photo');
+console.log('conseils photo tests OK ('+api4.JOBS.length+' postes)');
