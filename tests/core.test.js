@@ -124,3 +124,29 @@ api4.JOBS.forEach(j=>{
 assert(html.includes('id="photoAdvice"')&&html.includes('Choisir ma photo'),'encadré conseils + bouton photo');
 assert(html.includes('Photo ajoutée — vérifiez'),'rappel après ajout de la photo');
 console.log('conseils photo tests OK ('+api4.JOBS.length+' postes)');
+
+// --- Export PDF fichier (2026-12-30, correctif iPhone) ---
+const api5=new Function(core+';return{nomFichierPdf,pdfDepuisJpegs,createExample};')();
+assert.strictEqual(api5.nomFichierPdf(api5.createExample()),'CV-Camille-Exemple.pdf');
+assert.strictEqual(api5.nomFichierPdf({identity:{firstName:'Élise',lastName:"De Vroe--L'Hoest"}}),'CV-Elise-De-Vroe-L-Hoest.pdf');
+assert.strictEqual(api5.nomFichierPdf({identity:{firstName:'',lastName:''}}),'CV.pdf');
+assert.strictEqual(api5.nomFichierPdf({}),'CV.pdf');
+assert(html.includes('Génération du PDF…')&&html.includes('Partager / enregistrer le PDF')&&html.includes('Ouvrir l’impression'),'panneau PDF présent');
+assert(!html.includes('setTimeout(()=>window.print()'),'plus de print différé (ignoré par iOS)');
+(async()=>{
+ const jpeg='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAADAAQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDwKiiiv7NPtT//2Q==';
+ const blob=api5.pdfDepuisJpegs([{data:jpeg,w:1588,h:2246}]);
+ assert.strictEqual(blob.type,'application/pdf');
+ const buf=Buffer.from(await blob.arrayBuffer());
+ assert.strictEqual(buf.slice(0,5).toString(),'%PDF-');
+ const txt=buf.toString('latin1');
+ assert(txt.includes('/MediaBox [0 0 595.28 841.89]'),'page A4');
+ assert(txt.includes('/Filter /DCTDecode')&&txt.includes('/Width 1588 /Height 2246'),'image JPEG pleine page');
+ assert(txt.trimEnd().endsWith('%%EOF'));
+ const xrefPos=Number(/startxref\n(\d+)/.exec(txt)[1]);
+ assert.strictEqual(txt.slice(xrefPos,xrefPos+4),'xref','startxref pointe sur xref');
+ const entries=[...txt.slice(xrefPos).matchAll(/^(\d{10}) 00000 n $/gm)].map(m=>Number(m[1]));
+ assert.strictEqual(entries.length,5,'5 objets');
+ entries.forEach((off,i)=>assert.strictEqual(txt.slice(off,off+7),(i+1)+' 0 obj','offset objet '+(i+1)));
+ console.log('export PDF tests OK (nom de fichier, %PDF, A4, xref, '+buf.length+' octets)');
+})().catch(e=>{console.error(e);process.exit(1)});
