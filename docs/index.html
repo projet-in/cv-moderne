@@ -42,6 +42,13 @@ input[type=range]{width:100%;accent-color:var(--violet)}
 .template-card{text-align:left;border:2px solid var(--line);background:#fff;border-radius:15px;padding:9px;min-height:88px;min-width:0}
 .template-card.active{border-color:var(--violet);box-shadow:0 0 0 3px #ede9fe}
 .swatch{height:34px;border-radius:9px;margin-bottom:8px}.template-card b{display:block;font-size:13px}.template-card span{font-size:11px;color:var(--muted)}
+.job-panel{border:1px solid var(--line);border-radius:16px;padding:12px;background:#fcfaff;margin-top:10px}
+.job-panel h3{margin:14px 0 8px;font-size:14px;color:var(--violet)}.job-panel h3:first-child{margin-top:0}
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check-item{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px;font-size:13px;font-weight:600;color:var(--ink);margin:0;min-width:0;overflow-wrap:anywhere}
+.check-item input{width:20px;height:20px;flex:none;accent-color:var(--violet);margin:0}
+.check-item:has(input:checked){border-color:var(--violet);background:#f5f0ff}
+@media(max-width:520px){.check-grid{grid-template-columns:1fr}}
 .color-row{display:flex;align-items:center;gap:10px;margin-top:12px}.color-row .hint{flex:1}
 .cv-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.cv-toolbar select{width:auto;flex:1;min-width:170px}
 .preview-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.preview-head h2{margin:0;font-size:17px}.preview-head span{color:var(--muted);font-size:12px}
@@ -194,6 +201,16 @@ input[type=range]{width:100%;accent-color:var(--violet)}
    <p class="hint">La couleur s’applique immédiatement au modèle choisi. Le modèle minimaliste reste noir et blanc ; les autres utilisent votre couleur.</p>
   </div>
 
+  <h2 class="section">Poste visé (pré-rempli)</h2>
+  <div class="field"><label for="jobSearch">Rechercher un poste</label><input id="jobSearch" type="text" placeholder="Ex. électricien, aide-soignant, vendeur…" autocomplete="off"></div>
+  <div class="field"><label for="jobSelect">Choisir dans la bibliothèque</label><select id="jobSelect"></select>
+  <p class="hint">Le titre et une accroche type sont proposés sans écraser vos textes déjà saisis (confirmation demandée). Cochez ensuite les compétences, qualités, missions et formations qui vous correspondent : elles s’ajoutent au CV, décocher les retire. Changer de poste ne supprime rien de ce que vous avez déjà choisi ou saisi.</p></div>
+  <div class="grid">
+   <div class="field"><label for="customJob">Poste personnalisé</label><input id="customJob" type="text" placeholder="Votre intitulé exact" autocomplete="off"></div>
+   <div class="field"><label>&nbsp;</label><button class="btn ghost" id="customJobBtn" type="button" style="width:100%">Utiliser ce poste</button></div>
+  </div>
+  <div id="jobPanel"></div>
+
   <h2 class="section">Identité</h2>
   <div class="grid" id="identityFields"></div>
   <div class="field">
@@ -259,7 +276,7 @@ function blankEntry(kind){
 function createBlank(name){
  return{id:uid(),name:name||"Mon CV",template:"modern",color:"#6d28d9",
  identity:{firstName:"",lastName:"",role:"",email:"",phone:"",city:"",website:"",linkedin:"",photo:""},
- summary:"",experiences:[blankEntry("experiences")],education:[blankEntry("education")],
+ summary:"",jobId:"",customJob:"",experiences:[blankEntry("experiences")],education:[blankEntry("education")],
  skills:[blankEntry("skills")],languages:[blankEntry("languages")],interests:[],references:[]};
 }
 function createExample(){
@@ -276,6 +293,77 @@ function createExample(){
  cv.references=[{name:"Alex Martin (fictif)",role:"Responsable d’équipe",contact:"Sur demande"}];
  return cv;
 }
+
+const JOB_DATA=[
+["electricien","Électricien","Bâtiment & technique","Électricien rigoureux et autonome, expérimenté en installation, dépannage et mise en conformité selon le RGIE. Travail soigné, respect strict des règles de sécurité et bon contact avec les clients.",["Installation électrique résidentielle et tertiaire","Lecture de plans et schémas électriques","Dépannage et recherche de pannes","Mise en conformité RGIE","Câblage de tableaux électriques","Pose de prises, éclairage et appareillage"],["Rigueur","Autonomie","Sens de la sécurité","Esprit d’analyse","Ponctualité"],["Réalisation d’installations électriques complètes en rénovation et en neuf","Dépannage d’installations et remplacement d’appareillage défectueux","Câblage et étiquetage de tableaux de distribution","Contrôle de conformité avant réception par un organisme agréé","Devis, commande de matériel et suivi de chantier"],["Habilitation électrique BA4/BA5","Certificat RGIE / conformité","Permis B","VCA (sécurité chantier)"]],
+["ouvrier-production","Ouvrier de production","Industrie","Ouvrier de production fiable et polyvalent, habitué au travail en équipes et aux cadences de ligne. Respect des consignes de qualité, de sécurité et des objectifs de production.",["Conduite et surveillance de ligne de production","Contrôle qualité visuel","Conditionnement et étiquetage","Travail en équipes (shifts)","Respect des procédures et fiches de poste","Manutention et palettisation"],["Endurance","Fiabilité","Esprit d’équipe","Attention aux détails","Flexibilité horaire"],["Alimentation et surveillance de machines de production","Contrôle qualité des pièces et tri des non-conformes","Conditionnement, étiquetage et palettisation des produits finis","Nettoyage et rangement du poste en fin d’équipe","Signalement des anomalies au chef d’équipe"],["VCA (sécurité)","Brevet cariste","Formation HACCP (alimentaire)","Permis B"]],
+["technicien-maintenance","Technicien de maintenance","Industrie","Technicien de maintenance méthodique, à l’aise en mécanique, électricité et automatisme. Diagnostic rapide des pannes et maintenance préventive pour limiter les arrêts de production.",["Maintenance préventive et curative","Diagnostic de pannes mécaniques et électriques","Lecture de plans mécaniques et schémas","Pneumatique et hydraulique","Automatisme / PLC (bases)","GMAO et rapports d’intervention"],["Méthode","Réactivité","Esprit d’analyse","Autonomie","Sens de la sécurité"],["Maintenance préventive planifiée des équipements de production","Diagnostic et réparation de pannes mécaniques, électriques et pneumatiques","Remplacement de pièces d’usure : roulements, courroies, capteurs","Participation aux améliorations fiabilité et sécurité des machines","Rédaction des rapports d’intervention dans la GMAO"],["Habilitation électrique BA5","VCA (sécurité)","Brevet cariste","Formation pneumatique/hydraulique"]],
+["soudeur","Soudeur","Industrie","Soudeur qualifié, précis et soucieux de la qualité des cordons comme de la sécurité. Maîtrise des procédés MIG/MAG, TIG et électrode sur acier et inox.",["Soudure MIG/MAG","Soudure TIG","Soudure à l’électrode enrobée","Lecture de plans de fabrication","Meulage et finition","Contrôle visuel des soudures"],["Précision","Patience","Sens de la sécurité","Dextérité","Rigueur"],["Soudure d’assemblages métalliques selon plans et gabarits","Préparation des pièces : découpe, chanfreinage, pointage","Contrôle de la qualité et reprise des défauts de soudure","Entretien du poste de soudure et des équipements de protection","Travail en atelier et occasionnellement sur chantier"],["Licences de soudure (EN ISO 9606)","VCA (sécurité)","Permis B","Formation travail en hauteur"]],
+["magasinier-cariste","Magasinier / Cariste","Logistique","Magasinier-cariste organisé et prudent, expérimenté en réception, préparation de commandes et conduite de chariots élévateurs. Gestion des stocks rigoureuse et respect des délais.",["Conduite de chariot élévateur (frontal, rétractable)","Préparation de commandes","Réception et contrôle des marchandises","Gestion des stocks et inventaires","Scanner / WMS","Chargement et déchargement de camions"],["Organisation","Prudence","Rapidité","Fiabilité","Esprit d’équipe"],["Réception, contrôle et rangement des marchandises entrantes","Préparation et expédition des commandes clients","Conduite de chariots élévateurs en respectant les règles de sécurité","Inventaires tournants et correction des écarts de stock","Chargement et déchargement des camions"],["Brevet cariste","Permis B","VCA (sécurité)","Formation gerbeur / transpalette électrique"]],
+["chauffeur-livreur","Chauffeur-livreur","Logistique","Chauffeur-livreur ponctuel et courtois, connaissant bien la région et les tournées de livraison. Conduite prudente, respect des délais et bon relationnel client.",["Conduite de camionnette / poids léger","Organisation de tournées","Chargement et arrimage","Utilisation de GPS et applications de livraison","Relation client","Gestion des documents de livraison"],["Ponctualité","Courtoisie","Autonomie","Sens de l’orientation","Fiabilité"],["Livraison de colis et marchandises chez les clients particuliers et professionnels","Chargement du véhicule selon l’ordre de la tournée","Encaissement et gestion des retours","Entretien courant et contrôle du véhicule","Respect des délais et communication en cas de retard"],["Permis B","Permis C / C1","CAP (certificat d’aptitude professionnelle)","Carte conducteur tachygraphe"]],
+["vendeur","Vendeur / Vendeuse","Commerce","Vendeur dynamique et à l’écoute, orienté conseil et satisfaction client. Bonne connaissance des produits, sens du commerce et esprit d’équipe en magasin.",["Accueil et conseil client","Techniques de vente","Mise en rayon et merchandising","Gestion de la caisse","Gestion des stocks en rayon","Traitement des retours et réclamations"],["Sourire et aisance relationnelle","Écoute","Dynamisme","Présentation soignée","Esprit d’équipe"],["Accueil, conseil et fidélisation de la clientèle","Mise en rayon, étiquetage et facing","Tenue de la caisse et encaissements","Réassort et inventaires de rayon","Participation aux opérations promotionnelles"],["Permis B","Formation vente / relation client","Connaissance d’une 2e langue (NL/EN)"]],
+["caissier","Caissier / Caissière","Commerce","Caissier rapide et précis, souriant même aux heures de pointe. Maîtrise des encaissements, des moyens de paiement et du service client en grande distribution.",["Encaissement espèces et cartes","Ouverture et clôture de caisse","Accueil client","Scan rapide et précis","Gestion des bons de réduction","Mise en rayon ponctuelle"],["Rapidité","Précision","Sourire","Honnêteté","Gestion du stress"],["Encaissement des achats et gestion des moyens de paiement","Ouverture, fermeture et comptage de la caisse","Accueil et orientation des clients","Aide à la mise en rayon hors heures de pointe","Application des promotions et bons de réduction"],["Formation caisse","Permis B"]],
+["aide-soignant","Aide-soignant(e)","Santé & social","Aide-soignant bienveillant et patient, attentif au confort et à la dignité des résidents. Travail en équipe pluridisciplinaire et respect des protocoles d’hygiène.",["Aide à la toilette et à l’habillage","Aide aux repas et à l’hydratation","Mobilisation et transferts","Observation et transmission d’informations","Hygiène et prévention des infections","Accompagnement des personnes âgées"],["Bienveillance","Patience","Écoute","Discrétion","Résistance physique"],["Accompagnement des résidents dans les actes de la vie quotidienne","Aide à la toilette, à l’habillage et aux repas","Surveillance de l’état général et transmissions à l’équipe soignante","Animation d’activités et moments de convivialité","Respect des protocoles d’hygiène et de sécurité"],["Certificat d’aide-soignant","Brevet de secourisme / BEPS","Permis B"]],
+["infirmier","Infirmier / Infirmière","Santé & social","Infirmier rigoureux et empathique, expérimenté en soins techniques et relationnels. Gestion des priorités, travail en équipe et respect strict des protocoles.",["Soins techniques (perfusions, pansements, prélèvements)","Administration de médicaments","Surveillance clinique","Dossier patient informatisé","Éducation thérapeutique","Gestion des urgences"],["Empathie","Rigueur","Gestion du stress","Esprit d’équipe","Organisation"],["Réalisation des soins infirmiers prescrits et surveillance des patients","Administration et traçabilité des traitements","Coordination avec les médecins et l’équipe pluridisciplinaire","Accueil, information et soutien des patients et de leurs familles","Tenue du dossier de soins informatisé"],["Bachelier en soins infirmiers","Visa / inscription INAMI","Brevet de secourisme","Permis B"]],
+["educateur","Éducateur / Éducatrice","Santé & social","Éducateur patient et créatif, engagé dans l’accompagnement de publics fragilisés. Animation d’activités, écoute active et travail en réseau.",["Accompagnement éducatif","Animation d’activités","Écoute active","Gestion de conflits","Rédaction de rapports","Travail en réseau"],["Patience","Créativité","Écoute","Stabilité émotionnelle","Esprit d’équipe"],["Accompagnement quotidien des bénéficiaires dans leur projet de vie","Organisation et animation d’activités éducatives et de loisirs","Suivi individuel et rédaction de rapports d’évolution","Collaboration avec les familles et les partenaires sociaux","Gestion des situations de crise avec calme"],["Bachelier éducateur spécialisé","Brevet de secourisme / BEPS","Permis B"]],
+["enseignant","Enseignant(e)","Enseignement","Enseignant passionné et pédagogue, soucieux de la réussite et de l’épanouissement de chaque élève. Gestion de classe bienveillante et différenciation des apprentissages.",["Préparation de leçons","Gestion de classe","Évaluation des apprentissages","Différenciation pédagogique","Outils numériques éducatifs","Communication avec les parents"],["Pédagogie","Patience","Créativité","Organisation","Écoute"],["Préparation et animation des cours selon les référentiels","Évaluation formative et sommative des élèves","Suivi individualisé et remédiation","Participation aux conseils de classe et réunions de parents","Organisation de sorties et projets pédagogiques"],["Bachelier / master en enseignement (AESI/AESS)","CAPAES","Permis B"]],
+["secretaire","Secrétaire administratif(ve)","Administration","Secrétaire organisée et discrète, à l’aise avec la bureautique et la gestion des priorités. Accueil professionnel et suivi rigoureux des dossiers.",["Bureautique (Word, Excel, Outlook)","Accueil téléphonique et physique","Gestion d’agendas","Classement et archivage","Rédaction de courriers","Encodage de données"],["Organisation","Discrétion","Rigueur","Aisance relationnelle","Polyvalence"],["Accueil des visiteurs et gestion des appels téléphoniques","Gestion des agendas et organisation des réunions","Rédaction, mise en forme et envoi de courriers","Classement, archivage et suivi des dossiers","Encodage et mise à jour de bases de données"],["CESS / bachelier en secrétariat","Formation bureautique","Permis B"]],
+["comptable","Comptable","Administration","Comptable précis et méthodique, maîtrisant la comptabilité générale, la TVA et les clôtures. Respect des délais légaux et confidentialité des données.",["Comptabilité générale","Déclarations TVA","Facturation et suivi des paiements","Logiciels comptables (WinBooks, BOB, Exact)","Clôtures mensuelles et annuelles","Tableaux de bord Excel"],["Précision","Méthode","Discrétion","Respect des délais","Esprit d’analyse"],["Encodage des factures d’achat et de vente","Préparation des déclarations TVA et Intrastat","Suivi des paiements clients et fournisseurs","Clôtures mensuelles et préparation du bilan","Réponses aux questions comptables des clients internes"],["Bachelier en comptabilité","Formation logiciels comptables","Permis B"]],
+["developpeur","Développeur / Développeuse","Informatique","Développeur curieux et rigoureux, à l’aise en développement web et mobile. Code propre, tests et travail en équipe agile.",["JavaScript / TypeScript","HTML / CSS","React ou framework front-end","API REST","Git et GitHub","Tests et débogage"],["Logique","Curiosité","Rigueur","Autonomie","Esprit d’équipe"],["Développement de fonctionnalités web de la conception à la mise en production","Correction de bugs et amélioration des performances","Revue de code et partage de bonnes pratiques","Rédaction de tests automatisés","Participation aux rituels agiles (daily, sprint)"],["Bachelier en informatique","Certifications (Microsoft, AWS…)","Permis B"]],
+["technicien-it","Technicien informatique","Informatique","Technicien informatique réactif et pédagogue, spécialisé en support utilisateurs, installation et dépannage de postes de travail et réseaux.",["Support helpdesk","Installation Windows / macOS","Dépannage matériel et logiciel","Réseaux de base (TCP/IP, Wi-Fi)","Gestion des comptes utilisateurs","Inventaire du parc informatique"],["Réactivité","Pédagogie","Patience","Méthode","Autonomie"],["Assistance aux utilisateurs sur site et à distance","Installation et configuration de postes de travail","Diagnostic et réparation de pannes matérielles et logicielles","Gestion des comptes, droits d’accès et sauvegardes","Suivi des tickets dans l’outil de helpdesk"],["Bachelier en informatique / réseaux","Certification ITIL","Permis B"]],
+["macon","Maçon","Bâtiment & technique","Maçon expérimenté et soigneux, maîtrisant la maçonnerie traditionnelle et le coffrage. Travail en équipe sur chantier et respect des règles de sécurité.",["Maçonnerie de blocs et briques","Coffrage et ferraillage","Enduits et rejointoiement","Lecture de plans","Préparation de mortier et béton","Pose de linteaux et seuils"],["Endurance physique","Précision","Esprit d’équipe","Sens de la sécurité","Autonomie"],["Élévation de murs porteurs et cloisons en blocs et briques","Coffrage, ferraillage et coulage de bétons","Rejointoiement et finitions","Implantation et contrôle des niveaux","Entretien des outils et rangement du chantier"],["VCA (sécurité chantier)","Permis B","Formation travail en hauteur"]],
+["plombier","Plombier / Chauffagiste","Bâtiment & technique","Plombier-chauffagiste polyvalent, expérimenté en installation sanitaire, chauffage et dépannage. Travail propre, conseils clients et respect des normes.",["Installation sanitaire","Pose et entretien de chaudières","Dépannage fuites et débouchage","Soudure et sertissage","Lecture de plans","Mise en service et réglages"],["Autonomie","Rigueur","Relation client","Réactivité","Sens de la sécurité"],["Installation de salles de bain et cuisines complètes","Pose, entretien et dépannage de chaudières gaz et mazout","Recherche et réparation de fuites","Remplacement de robinetterie et d’appareils sanitaires","Devis et conseils en économies d’énergie"],["Agrément chauffagiste (GI/GII)","Habilitation gaz","Permis B","VCA (sécurité)"]],
+["menuisier","Menuisier","Bâtiment & technique","Menuisier précis et créatif, à l’aise en atelier comme sur chantier. Fabrication et pose de menuiseries intérieures et extérieures soignées.",["Fabrication de meubles et agencements","Pose de portes et fenêtres","Lecture de plans","Utilisation de machines à bois","Finitions et vernis","Prise de mesures"],["Précision","Créativité","Dextérité","Autonomie","Sens du détail"],["Fabrication sur mesure de placards, cuisines et escaliers","Pose de portes, châssis et parquets","Prise de mesures et établissement de devis","Utilisation et entretien des machines d’atelier","Finitions : ponçage, huile, vernis"],["CESS / qualification menuiserie","VCA (sécurité)","Permis B"]],
+["cuisinier","Cuisinier / Cuisinière","Horeca","Cuisinier organisé et créatif, maîtrisant les techniques de base et les normes HACCP. Gestion du poste, des stocks et du rythme des services.",["Techniques de cuisine de base","Normes HACCP","Gestion des stocks et commandes","Dressage des assiettes","Travail en brigade","Création de menus"],["Créativité","Organisation","Résistance au stress","Hygiène irréprochable","Esprit d’équipe"],["Préparation des plats du menu et des suggestions du jour","Gestion du poste chaud/froid pendant le service","Contrôle des stocks et passation des commandes","Respect strict des normes HACCP et de la chaîne du froid","Formation et encadrement des commis"],["Diplôme de cuisine / CESS hôtellerie","Formation HACCP","Permis B"]],
+["serveur","Serveur / Serveuse","Horeca","Serveur souriant et efficace, attentif à l’expérience client. Service en salle et en terrasse, encaissement et travail en équipe pendant les coups de feu.",["Service en salle","Prise de commandes","Encaissement","Connaissance des vins et boissons","Mise en place","Gestion des réclamations"],["Sourire","Rapidité","Mémoire","Présentation soignée","Gestion du stress"],["Accueil et installation des clients","Prise de commandes et service des plats et boissons","Encaissement et gestion de la caisse","Mise en place et entretien de la salle","Conseil sur la carte et les suggestions"],["Formation sommellerie (atout)","Permis B"]],
+["agent-nettoyage","Agent de nettoyage","Services","Agent de nettoyage consciencieux et discret, expérimenté en nettoyage de bureaux, écoles et surfaces commerciales. Respect des protocoles et des produits.",["Nettoyage de bureaux et sanitaires","Utilisation de monobrosse et autolaveuse","Dosage des produits","Gestion des déchets","Nettoyage de vitres","Respect des protocoles d’hygiène"],["Conscience professionnelle","Discrétion","Autonomie","Endurance","Ponctualité"],["Nettoyage quotidien de bureaux, sanitaires et espaces communs","Aspiration, lavage des sols et dépoussiérage","Réassort des consommables sanitaires","Signalement des dégradations constatées","Respect des consignes de sécurité des produits"],["Formation nettoyage professionnel","Permis B"]],
+["agent-securite","Agent de sécurité","Services","Agent de sécurité vigilant et calme, formé à la surveillance, au contrôle d’accès et à la gestion des incidents. Présentation impeccable et rapports précis.",["Surveillance et rondes","Contrôle d’accès","Gestion des incidents","Premiers secours","Rédaction de rapports","Vidéosurveillance"],["Vigilance","Calme","Intégrité","Présentation soignée","Réactivité"],["Rondes de surveillance et contrôle des accès","Accueil et orientation des visiteurs","Intervention en cas d’incident et appel aux secours","Rédaction des rapports journaliers","Surveillance des écrans de vidéosurveillance"],["Carte d’identification agent de gardiennage","Brevet de secourisme / BEPS","Permis B"]],
+["mecanicien-auto","Mécanicien automobile","Bâtiment & technique","Mécanicien automobile méthodique, à l’aise en diagnostic électronique, entretien et réparation toutes marques. Travail propre et respect des délais atelier.",["Entretien et vidanges","Diagnostic électronique","Freinage et suspension","Distribution et embrayage","Climatisation","Contrôle technique (préparation)"],["Méthode","Précision","Esprit d’analyse","Autonomie","Sens de la sécurité"],["Entretien périodique et contrôles de sécurité des véhicules","Diagnostic électronique et recherche de pannes","Remplacement de pièces d’usure : freins, amortisseurs, distribution","Préparation des véhicules au contrôle technique","Conseils clients sur les réparations à prévoir"],["CESS / qualification mécanique auto","Permis B","Formation véhicules électriques/hybrides"]],
+["coiffeur","Coiffeur / Coiffeuse","Services","Coiffeur créatif et à l’écoute, maîtrisant coupes, colorations et coiffages pour toute la famille. Conseil personnalisé et fidélisation de la clientèle.",["Coupe femme, homme et enfant","Coloration et balayage","Brushing et coiffage","Conseil personnalisé","Hygiène du salon","Gestion de la caisse et des rendez-vous"],["Créativité","Écoute","Dextérité","Présentation soignée","Relation client"],["Réalisation de coupes et coiffages selon les souhaits des clients","Colorations, mèches et soins capillaires","Conseil en entretien et vente de produits","Gestion de l’agenda et de la caisse","Entretien et hygiène du salon"],["Diplôme de coiffure","Formation coloration","Permis B"]],
+["commercial","Commercial / Représentant","Commerce","Commercial dynamique et persévérant, orienté résultats et relation client durable. Prospection, négociation et suivi de portefeuille avec rigueur.",["Prospection et développement commercial","Négociation","Gestion de portefeuille clients","CRM","Présentation de produits","Reporting des ventes"],["Persévérance","Aisance relationnelle","Autonomie","Sens des résultats","Organisation"],["Prospection de nouveaux clients sur le secteur attribué","Présentation et démonstration des produits/services","Négociation des conditions et conclusion des ventes","Suivi et fidélisation du portefeuille clients","Reporting hebdomadaire et prévisions de ventes"],["Bachelier commercial / marketing","Permis B"]],
+["employe-logistique","Employé logistique","Logistique","Employé logistique organisé, à l’aise avec les flux d’entrée/sortie, les documents de transport et les outils informatiques de gestion d’entrepôt.",["Gestion des flux entrants/sortants","Documents de transport","WMS / ERP","Planification des expéditions","Suivi des stocks","Communication transporteurs"],["Organisation","Précision","Réactivité","Esprit d’équipe","Polyvalence"],["Planification et suivi des réceptions et expéditions","Préparation des documents de transport et étiquettes","Mise à jour des stocks dans le système WMS","Coordination avec les transporteurs et le magasin","Résolution des écarts et litiges de livraison"],["Brevet cariste","Permis B","Formation logistique / supply chain"]],
+["operateur-machine","Opérateur machine","Industrie","Opérateur machine attentif et rigoureux, expérimenté en conduite de machines de production et contrôle qualité en cours de fabrication.",["Conduite de machines de production","Réglages et changements de série","Contrôle qualité en cours de production","Maintenance de premier niveau","Lecture de fiches techniques","Travail en équipes"],["Attention","Rigueur","Réactivité","Esprit d’équipe","Flexibilité horaire"],["Conduite et surveillance de machines automatisées","Changements de série et réglages selon les fiches","Contrôles qualité et mesures en cours de production","Maintenance de premier niveau et nettoyage des équipements","Enregistrement des données de production"],["VCA (sécurité)","Brevet cariste","Permis B"]],
+["controle-qualite","Contrôleur qualité","Industrie","Contrôleur qualité méticuleux, habitué aux mesures, aux plans et aux rapports de non-conformité. Garant du respect des spécifications clients.",["Contrôle dimensionnel (pied à coulisse, micromètre)","Lecture de plans techniques","Rapports de contrôle","Gestion des non-conformités","Échantillonnage","Normes ISO 9001 (bases)"],["Méticulosité","Objectivité","Rigueur","Esprit d’analyse","Communication"],["Contrôle des pièces entrantes, en cours et finales","Mesures dimensionnelles et essais fonctionnels","Rédaction des rapports de contrôle et certificats","Identification et isolement des produits non conformes","Participation aux audits et actions d’amélioration"],["Formation qualité / métrologie","VCA (sécurité)","Permis B"]],
+["receptionniste","Réceptionniste","Horeca","Réceptionniste accueillant et organisé, à l’aise en français et en anglais. Gestion des réservations, des arrivées/départs et des demandes clients avec le sourire.",["Accueil clients","Gestion des réservations","Logiciels hôteliers (PMS)","Encaissement","Anglais professionnel","Gestion des réclamations"],["Sourire","Organisation","Aisance relationnelle","Gestion du stress","Présentation soignée"],["Accueil des clients et enregistrement des arrivées/départs","Gestion des réservations téléphoniques et en ligne","Information sur les services et les environs","Encaissement et facturation des séjours","Traitement des demandes et réclamations clients"],["Bachelier tourisme / hôtellerie","Langues (EN/NL)","Permis B"]],
+["ouvrier-batiment","Ouvrier du bâtiment","Bâtiment & technique","Ouvrier du bâtiment polyvalent et endurant, expérimenté en gros œuvre et finitions. Travail en équipe, respect des consignes de sécurité et des délais de chantier.",["Gros œuvre et coffrage","Démolition et terrassement léger","Pose de plaques de plâtre","Isolation","Manutention sur chantier","Utilisation d’outillage électroportatif"],["Endurance physique","Polyvalence","Esprit d’équipe","Sens de la sécurité","Ponctualité"],["Aide aux travaux de gros œuvre et de finitions","Préparation et approvisionnement du chantier","Démolition, déblaiement et nettoyage du chantier","Pose d’isolation et de cloisons légères","Respect des consignes de sécurité et port des EPI"],["VCA (sécurité chantier)","Permis B","Formation travail en hauteur"]]
+];
+const JOBS=JOB_DATA.map(a=>({id:a[0],title:a[1],category:a[2],summary:a[3],skills:a[4],qualities:a[5],missions:a[6],certs:a[7]}));
+function normText(v){return String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
+function findJob(id){return JOBS.find(j=>j.id===id)||null}
+function searchJobs(q){const n=normText(q);if(!n)return JOBS.slice();return JOBS.filter(j=>normText(j.title+" "+j.category).includes(n))}
+function hasNamed(list,name){return list.some(x=>normText(x.name)===normText(name))}
+function toggleSkill(cv,name,on){
+ const i=cv.skills.findIndex(x=>normText(x.name)===normText(name));
+ if(on){if(i<0){const empty=cv.skills.find(x=>!String(x.name||"").trim());if(empty){empty.name=name;empty.level=80}else cv.skills.push({name:name,level:80})}}
+ else if(i>=0)cv.skills.splice(i,1);
+ return cv;
+}
+function toggleMission(cv,expIndex,mission,on){
+ if(!cv.experiences.length)cv.experiences.push(blankEntry("experiences"));
+ const e=cv.experiences[Math.max(0,Math.min(expIndex||0,cv.experiences.length-1))];
+ let ls=lines(e.bullets);
+ if(on){if(!ls.some(l=>normText(l)===normText(mission)))ls.push(mission)}
+ else ls=ls.filter(l=>normText(l)!==normText(mission));
+ e.bullets=ls.join("\n");return cv;
+}
+function toggleCert(cv,name,on){
+ const i=cv.education.findIndex(x=>normText(x.title)===normText(name));
+ if(on){if(i<0){const empty=cv.education.find(x=>!String(x.title||"").trim()&&!String(x.school||"").trim());if(empty)empty.title=name;else cv.education.push({title:name,school:"",place:"",start:"",end:"",details:""})}}
+ else if(i>=0)cv.education.splice(i,1);
+ return cv;
+}
+function applyJobPreset(cv,jobId,opts){
+ opts=opts||{};const job=findJob(jobId);if(!job)return{ok:false};
+ const prev=findJob(cv.jobId);
+ const res={ok:true,needsTitleConfirm:false,needsSummaryConfirm:false};
+ const role=(cv.identity.role||"").trim(),summary=(cv.summary||"").trim();
+ if(!role||(prev&&normText(role)===normText(prev.title))||opts.forceTitle)cv.identity.role=job.title;
+ else if(normText(role)!==normText(job.title))res.needsTitleConfirm=true;
+ if(!summary||(prev&&summary===prev.summary)||opts.forceSummary)cv.summary=job.summary;
+ else if(summary!==job.summary)res.needsSummaryConfirm=true;
+ cv.jobId=job.id;cv.customJob="";return res;
+}
+
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function moveItem(arr,index,dir){
  if(!Array.isArray(arr))return arr;const j=index+dir;
@@ -292,6 +380,8 @@ function normalizeCv(raw){
  cv.identity=Object.assign(base.identity,raw.identity||{});
  ["experiences","education","skills","languages","references"].forEach(k=>{if(!Array.isArray(cv[k]))cv[k]=[]});
  cv.interests=Array.isArray(cv.interests)?cv.interests.filter(x=>typeof x==="string"):[];
+ cv.jobId=typeof cv.jobId==="string"&&findJob(cv.jobId)?cv.jobId:"";
+ cv.customJob=typeof cv.customJob==="string"?cv.customJob:"";
  return cv;
 }
 function parseImport(text){
@@ -389,8 +479,37 @@ function renderCvSelect(){
  $("#cvSelect").innerHTML=state.cvs.map(c=>`<option value="${esc(c.id)}" ${c.id===state.activeId?"selected":""}>${esc(c.name)}</option>`).join("");
  $("#cvName").value=activeCv().name;
 }
+
+function renderJobSelect(){
+ const cv=activeCv(),q=$("#jobSearch").value,found=searchJobs(q);
+ const groups={};found.forEach(j=>{(groups[j.category]=groups[j.category]||[]).push(j)});
+ let html='<option value="">— Choisir un poste ('+JOBS.length+' postes) —</option>';
+ Object.entries(groups).forEach(([cat,js])=>{html+='<optgroup label="'+esc(cat)+'">'+js.map(j=>'<option value="'+j.id+'" '+(cv.jobId===j.id?"selected":"")+'>'+esc(j.title)+'</option>').join("")+"</optgroup>"});
+ if(cv.jobId&&!found.some(j=>j.id===cv.jobId)){const j=findJob(cv.jobId);html+='<option value="'+j.id+'" selected>'+esc(j.title)+'</option>'}
+ $("#jobSelect").innerHTML=html;
+}
+function checkGroup(title,kind,items,isChecked){
+ if(!items.length)return"";
+ return "<h3>"+title+"</h3><div class=\"check-grid\">"+items.map(v=>
+  '<label class="check-item"><input type="checkbox" data-job-check="'+kind+'" value="'+esc(v)+'" '+(isChecked(v)?"checked":"")+"><span>"+esc(v)+"</span></label>").join("")+"</div>";
+}
+function renderJobPanel(){
+ const cv=activeCv(),job=findJob(cv.jobId),panel=$("#jobPanel");
+ if(!job){panel.innerHTML='<div class="job-panel"><p class="hint" style="margin:0">Choisissez un poste ci-dessus : ses compétences, qualités, missions types et formations courantes apparaîtront ici en cases à cocher.</p></div>';return}
+ const expOpts=cv.experiences.map((e,i)=>'<option value="'+i+'">'+esc(e.title||e.company||("Expérience "+(i+1)))+"</option>").join("");
+ panel.innerHTML='<div class="job-panel"><h3 style="margin-top:0">Propositions pour : '+esc(job.title)+'</h3>'
+  +'<p class="hint">Cochez ce qui vous correspond. Les compétences cochées arrivent dans la section Compétences, où vous réglez leur niveau. Les qualités cochées y sont ajoutées aussi.</p>'
+  +checkGroup("Compétences","skill",job.skills,v=>hasNamed(cv.skills,v))
+  +checkGroup("Qualités","quality",job.qualities,v=>hasNamed(cv.skills,v))
+  +'<h3>Missions types d’expérience</h3><div class="field"><label for="missionTarget">Ajouter les missions cochées à</label><select id="missionTarget">'+(expOpts||'<option value="0">Nouvelle expérience</option>')+"</select></div>"
+  +'<div class="check-grid">'+job.missions.map(v=>'<label class="check-item"><input type="checkbox" data-job-check="mission" value="'+esc(v)+'" '+(cv.experiences.some(e=>lines(e.bullets).some(l=>normText(l)===normText(v)))?"checked":"")+"><span>"+esc(v)+"</span></label>").join("")+"</div>"
+  +checkGroup("Formations / certifications courantes","cert",job.certs,v=>cv.education.some(e=>normText(e.title)===normText(v)))
+  +"</div>";
+}
+function renderJobs(){renderJobSelect();renderJobPanel();$("#customJob").value=activeCv().customJob||""}
+
 function renderEditor(){
- renderCvSelect();renderTemplates();renderIdentity();renderLists();
+ renderCvSelect();renderTemplates();renderJobs();renderIdentity();renderLists();
  $("#summaryInput").value=activeCv().summary||"";
  $("#interestsInput").value=(activeCv().interests||[]).join("\n");
 }
@@ -544,6 +663,33 @@ document.addEventListener("click",e=>{
  if(del){const[k,i]=del.dataset.delete.split(":");cv[k].splice(Number(i),1);refresh(true);return}
  const mv=e.target.closest("[data-move]");
  if(mv){const[k,i,d]=mv.dataset.move.split(":");moveItem(cv[k],Number(i),Number(d));refresh(true)}
+});
+
+$("#jobSearch").addEventListener("input",renderJobSelect);
+$("#jobSelect").addEventListener("change",e=>{
+ const cv=activeCv(),job=findJob(e.target.value);if(!job)return;
+ const prev=findJob(cv.jobId),opts={};
+ const role=(cv.identity.role||"").trim(),summary=(cv.summary||"").trim();
+ if(role&&normText(role)!==normText(job.title)&&!(prev&&normText(role)===normText(prev.title)))
+  opts.forceTitle=confirm("Remplacer le titre actuel « "+role+" » par « "+job.title+" » ?");
+ if(summary&&summary!==job.summary&&!(prev&&summary===prev.summary))
+  opts.forceSummary=confirm("Remplacer votre accroche actuelle par l’accroche type « "+job.title+" » ? (modifiable ensuite)");
+ applyJobPreset(cv,job.id,opts);
+ refresh(true);save(false);toast("Poste « "+job.title+" » : cochez ce qui vous correspond");
+});
+$("#customJobBtn").onclick=()=>{
+ const cv=activeCv(),v=$("#customJob").value.trim();if(!v){toast("Saisissez votre intitulé de poste");return}
+ const role=(cv.identity.role||"").trim();
+ if(role&&normText(role)!==normText(v)&&!confirm("Remplacer le titre actuel « "+role+" » par « "+v+" » ?"))return;
+ cv.identity.role=v;cv.customJob=v;cv.jobId="";refresh(true);save(false);toast("Poste personnalisé appliqué");
+};
+document.addEventListener("change",e=>{
+ const t=e.target;if(!t.matches("[data-job-check]"))return;
+ const cv=activeCv(),kind=t.dataset.jobCheck,v=t.value;
+ if(kind==="skill"||kind==="quality")toggleSkill(cv,v,t.checked);
+ else if(kind==="cert")toggleCert(cv,v,t.checked);
+ else if(kind==="mission"){const sel=$("#missionTarget");toggleMission(cv,sel?Number(sel.value):0,v,t.checked)}
+ renderLists();renderJobPanel();renderPreview();save(false);
 });
 $("#summaryInput").addEventListener("input",e=>{activeCv().summary=e.target.value;renderPreview();save(false)});
 $("#interestsInput").addEventListener("input",e=>{activeCv().interests=lines(e.target.value);renderPreview();save(false)});

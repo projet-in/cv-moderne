@@ -7,6 +7,7 @@ Application web autonome pour créer des CV modernes sur iPhone, Android et ordi
 - 12 modèles : moderne couleur, minimaliste noir/blanc, créatif, classique pro, colonne sombre, timeline, élégant serif, tech/développeur, santé/soignant, commercial dynamique, académique, photo plein bandeau.
 - Couleur personnalisable, aperçu A4 en direct, export PDF via l’impression du navigateur.
 - Plusieurs CV, duplication, import/export JSON de sauvegarde.
+- Bibliothèque de 31 postes courants (Belgique francophone) avec recherche : titre et accroche type proposés sans écraser les textes déjà saisis (confirmation), compétences, qualités, missions types et formations/certifications sélectionnables en cases à cocher ; changer de poste conserve les choix et saisies manuelles. Poste personnalisé en texte libre possible.
 - Exemple fictif étiqueté comme tel et bouton « Partir de zéro ».
 
 ## Publication GitHub Pages

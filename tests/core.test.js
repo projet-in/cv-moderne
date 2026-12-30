@@ -21,3 +21,60 @@ assert.deepStrictEqual(api.lines(' a \n\n b '),['a','b']);
 assert.strictEqual(api.formatMonth('2026-12'),'déc. 2026');
 assert.throws(()=>api.parseImport('{"cvs":[]}'));
 console.log('core tests OK (12 modèles)');
+
+// --- Postes pré-remplis ---
+const api2=new Function(core+';return{JOBS,findJob,searchJobs,toggleSkill,toggleMission,toggleCert,applyJobPreset,createBlank,normalizeCv,hasNamed};')();
+assert(api2.JOBS.length>=25,'au moins 25 postes');
+assert.strictEqual(new Set(api2.JOBS.map(j=>j.id)).size,api2.JOBS.length);
+['electricien','ouvrier-production','technicien-maintenance','soudeur','magasinier-cariste','chauffeur-livreur','vendeur','caissier','aide-soignant','infirmier','educateur','enseignant','secretaire','comptable','developpeur','technicien-it','macon','plombier','menuisier','cuisinier','serveur','agent-nettoyage','agent-securite','mecanicien-auto','coiffeur','commercial','employe-logistique','operateur-machine','controle-qualite','receptionniste'].forEach(id=>assert(api2.findJob(id),'poste manquant '+id));
+api2.JOBS.forEach(j=>{assert(j.title&&j.category&&j.summary.length>40,j.id);assert(j.skills.length>=5&&j.qualities.length>=4&&j.missions.length>=4&&j.certs.length>=2,j.id)});
+assert(api2.searchJobs('electricien').some(j=>j.id==='electricien'));
+assert(api2.searchJobs('SOIGNANT').some(j=>j.id==='aide-soignant'));
+assert.strictEqual(api2.searchJobs('').length,api2.JOBS.length);
+// sélection / désélection compétences et qualités
+const cv1=api2.createBlank('T');const elec=api2.findJob('electricien');
+api2.toggleSkill(cv1,elec.skills[0],true);
+assert(api2.hasNamed(cv1.skills,elec.skills[0]));
+api2.toggleSkill(cv1,elec.skills[0],true);
+assert.strictEqual(cv1.skills.filter(s=>s.name===elec.skills[0]).length,1,'pas de doublon');
+api2.toggleSkill(cv1,elec.qualities[0],true);
+assert(api2.hasNamed(cv1.skills,elec.qualities[0]));
+api2.toggleSkill(cv1,elec.skills[0],false);
+assert(!api2.hasNamed(cv1.skills,elec.skills[0]));
+assert(api2.hasNamed(cv1.skills,elec.qualities[0]),'le reste est conservé');
+// missions dans une expérience
+api2.toggleMission(cv1,0,elec.missions[0],true);
+assert(cv1.experiences[0].bullets.includes(elec.missions[0]));
+api2.toggleMission(cv1,0,elec.missions[0],true);
+assert.strictEqual(cv1.experiences[0].bullets.split(elec.missions[0]).length-1,1);
+api2.toggleMission(cv1,0,elec.missions[0],false);
+assert(!cv1.experiences[0].bullets.includes(elec.missions[0]));
+// certifications
+api2.toggleCert(cv1,elec.certs[0],true);
+assert(cv1.education.some(e=>e.title===elec.certs[0]));
+api2.toggleCert(cv1,elec.certs[0],false);
+assert(!cv1.education.some(e=>e.title===elec.certs[0]));
+// application poste : pré-remplissage sans écrasement
+const cv2=api2.createBlank('T2');
+let r=api2.applyJobPreset(cv2,'electricien');
+assert(r.ok&&!r.needsTitleConfirm&&!r.needsSummaryConfirm);
+assert.strictEqual(cv2.identity.role,'Électricien');
+assert.strictEqual(cv2.summary,elec.summary);
+// changement de poste : titre/accroche types remplacés, compétences choisies conservées
+api2.toggleSkill(cv2,elec.skills[1],true);
+r=api2.applyJobPreset(cv2,'vendeur');
+assert.strictEqual(cv2.identity.role,'Vendeur / Vendeuse');
+assert(api2.hasNamed(cv2.skills,elec.skills[1]),'compétence déjà choisie conservée');
+// textes personnels : jamais écrasés sans force
+const cv3=api2.createBlank('T3');cv3.identity.role='Mon titre perso';cv3.summary='Mon accroche perso.';
+r=api2.applyJobPreset(cv3,'electricien');
+assert(r.needsTitleConfirm&&r.needsSummaryConfirm);
+assert.strictEqual(cv3.identity.role,'Mon titre perso');
+assert.strictEqual(cv3.summary,'Mon accroche perso.');
+r=api2.applyJobPreset(cv3,'electricien',{forceTitle:true,forceSummary:true});
+assert.strictEqual(cv3.identity.role,'Électricien');
+assert.strictEqual(cv3.summary,elec.summary);
+// normalisation jobId
+assert.strictEqual(api2.normalizeCv({jobId:'electricien'}).jobId,'electricien');
+assert.strictEqual(api2.normalizeCv({jobId:'inconnu'}).jobId,'');
+console.log('postes tests OK ('+api2.JOBS.length+' postes)');
