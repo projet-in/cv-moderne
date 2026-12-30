@@ -4,15 +4,14 @@ Application web autonome pour créer des CV modernes sur iPhone, Android et ordi
 
 - Aucun serveur, aucun compte, aucune donnée envoyée.
 - CV, photo et historique conservés dans le `localStorage` du navigateur.
-- 4 modèles : moderne couleur, minimaliste noir/blanc, créatif, classique pro.
+- 12 modèles : moderne couleur, minimaliste noir/blanc, créatif, classique pro, colonne sombre, timeline, élégant serif, tech/développeur, santé/soignant, commercial dynamique, académique, photo plein bandeau.
 - Couleur personnalisable, aperçu A4 en direct, export PDF via l’impression du navigateur.
 - Plusieurs CV, duplication, import/export JSON de sauvegarde.
 - Exemple fictif étiqueté comme tel et bouton « Partir de zéro ».
 
 ## Publication GitHub Pages
 
-Le dépôt reste à créer. Une fois créé, pousser ce projet puis activer :
-**Settings → Pages → Deploy from a branch → `main` / `/docs`**.
+Publié : https://projet-in.github.io/cv-moderne/ (GitHub Pages, `main` / `/docs`).
 
 `docs/index.html` est la copie servie par GitHub Pages ; `web/index.html` est une copie identique. Toute modification doit être appliquée aux deux fichiers.
 

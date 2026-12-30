@@ -38,8 +38,8 @@ input[type=range]{width:100%;accent-color:var(--violet)}
 .item-head{display:flex;align-items:center;gap:6px;margin-bottom:10px}.item-head strong{margin-right:auto;font-size:13px;color:var(--violet)}
 .icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:900}.icon-btn:disabled{opacity:.35;cursor:not-allowed}
 .add-btn{width:100%;border:1.5px dashed #c4b5fd;background:#faf7ff;color:var(--violet);border-radius:13px;padding:11px;font-weight:800;min-height:44px}
-.template-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.template-card{text-align:left;border:2px solid var(--line);background:#fff;border-radius:15px;padding:10px;min-height:92px}
+.template-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-height:430px;overflow:auto;padding:2px}
+.template-card{text-align:left;border:2px solid var(--line);background:#fff;border-radius:15px;padding:9px;min-height:88px;min-width:0}
 .template-card.active{border-color:var(--violet);box-shadow:0 0 0 3px #ede9fe}
 .swatch{height:34px;border-radius:9px;margin-bottom:8px}.template-card b{display:block;font-size:13px}.template-card span{font-size:11px;color:var(--muted)}
 .color-row{display:flex;align-items:center;gap:10px;margin-top:12px}.color-row .hint{flex:1}
@@ -70,6 +70,70 @@ input[type=range]{width:100%;accent-color:var(--violet)}
 .cv-classic{padding:17mm 18mm;font-family:Georgia,"Times New Roman",serif}.cv-classic header{text-align:center;border-bottom:1px solid var(--cv);padding-bottom:6mm}.cv-classic .photo{width:28mm;height:28mm;border-radius:50%;display:block;margin:0 auto 4mm}
 .cv-classic h1{font-size:28pt;font-weight:500}.cv-classic .role{color:var(--cv);font-size:13pt;font-style:italic;margin-top:2mm}.cv-classic .contact{margin-top:3mm;color:#555}
 .cv-classic section{margin-top:7mm}.cv-classic h2{text-align:center;color:var(--cv);font-weight:500}.cv-classic .cols{display:grid;grid-template-columns:1fr 1fr;gap:8mm}.cv-classic .chip{border:1px solid var(--cv);color:var(--cv)}
+
+/* --- Nouveaux modèles --- */
+.cv .cols{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
+.cv-sidebar{display:grid;grid-template-columns:1fr 62mm;background:#fff}
+.cv-sidebar main{padding:15mm 11mm 12mm 14mm}.cv-sidebar aside{background:#171321;color:#e8e4f2;padding:15mm 9mm}
+.cv-sidebar .photo{width:36mm;height:36mm;border-radius:6mm;display:block;margin-bottom:7mm;border:3px solid var(--cv)}
+.cv-sidebar h1{font-size:28pt}.cv-sidebar .role{color:var(--cv);font-size:13pt;font-weight:800;margin:3mm 0 6mm}
+.cv-sidebar main h2{color:var(--cv);margin-top:7mm}.cv-sidebar main section:first-child h2{margin-top:0}
+.cv-sidebar aside h2{color:#fff;margin-top:8mm}.cv-sidebar aside h2::after{content:"";display:block;height:2px;width:12mm;background:var(--cv);margin-top:2mm}
+.cv-sidebar aside .muted{color:#b9b2cc}.cv-sidebar .chip{background:#ffffff1f;color:#fff}.cv-sidebar .bar{background:#ffffff2b}.cv-sidebar .bar i{background:var(--cv)}
+.cv-timeline{padding:14mm 15mm}.cv-timeline header{display:flex;gap:8mm;align-items:center;border-bottom:3px solid var(--cv);padding-bottom:6mm}
+.cv-timeline .photo{width:28mm;height:28mm;border-radius:50%;border:3px solid var(--cv)}
+.cv-timeline h1{font-size:29pt}.cv-timeline .role{color:var(--cv);font-size:13pt;font-weight:800;margin-top:2mm}.cv-timeline .contact{margin-top:3mm;color:#555}
+.cv-timeline section{margin-top:7mm}.cv-timeline h2{color:var(--cv)}
+.cv-timeline .tl{border-left:2.5px solid var(--cv-soft);margin-left:3mm;padding-left:8mm;position:relative}
+.cv-timeline .tl .entry{position:relative}.cv-timeline .tl .entry::before{content:"";position:absolute;left:-10.2mm;top:1.2mm;width:4mm;height:4mm;border-radius:50%;background:var(--cv);border:2px solid #fff;box-shadow:0 0 0 2px var(--cv-soft)}
+.cv-timeline .chip{background:var(--cv-soft);color:var(--cv-dark)}
+.cv-serif{padding:16mm 18mm;font-family:Georgia,"Times New Roman",serif;background:#fffdf8}
+.cv-serif header{border-top:4px double var(--cv);border-bottom:1px solid #d8cfc0;padding:7mm 0 6mm;text-align:left;display:flex;gap:8mm;align-items:center}
+.cv-serif .photo{width:27mm;height:34mm;border:1px solid #d8cfc0}
+.cv-serif h1{font-size:31pt;font-weight:500;letter-spacing:.01em}.cv-serif .role{color:var(--cv);font-style:italic;font-size:13.5pt;margin-top:2mm}
+.cv-serif .contact{margin-top:3mm;color:#6b6252;font-size:9.5pt}
+.cv-serif section{margin-top:7mm}.cv-serif h2{color:var(--cv);font-weight:500;letter-spacing:.22em;border-bottom:1px solid #e3dacb;padding-bottom:2mm}
+.cv-serif .chip{border:1px solid #cbbfa5;color:#5c5342;background:#fff}
+.cv-tech{padding:13mm 14mm;background:#0f172a;color:#e2e8f0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10pt}
+.cv-tech header{border:1px solid #334155;border-radius:5mm;padding:7mm;display:grid;grid-template-columns:1fr 32mm;gap:7mm;align-items:center;background:#111c33}
+.cv-tech .photo{width:30mm;height:30mm;border-radius:4mm;border:2px solid var(--cv)}
+.cv-tech h1{font-size:26pt;color:#fff}.cv-tech h1::before{content:"> ";color:var(--cv)}
+.cv-tech .role{color:var(--cv);font-size:12pt;margin-top:2mm}.cv-tech .contact{margin-top:3mm;color:#94a3b8;font-size:9pt}
+.cv-tech section{margin-top:6mm}.cv-tech h2{color:var(--cv);letter-spacing:.05em;text-transform:none;font-size:12pt}
+.cv-tech h2::before{content:"// "}.cv-tech .muted{color:#94a3b8}.cv-tech .date{color:var(--cv)}
+.cv-tech .chip{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:2mm}
+.cv-tech .bar{background:#1e293b}.cv-tech .bar i{background:var(--cv)}
+.cv-health{padding:14mm 15mm;background:linear-gradient(180deg,var(--cv-soft),#fff 38mm)}
+.cv-health header{display:flex;gap:8mm;align-items:center;background:#fff;border:1px solid var(--cv-soft);border-radius:7mm;padding:7mm;box-shadow:0 6px 22px #0000000d}
+.cv-health .photo{width:30mm;height:30mm;border-radius:50%;border:4px solid var(--cv-soft)}
+.cv-health h1{font-size:28pt}.cv-health .role{color:var(--cv);font-size:13pt;font-weight:800;margin-top:2mm}.cv-health .contact{margin-top:3mm;color:#556}
+.cv-health .body{display:grid;grid-template-columns:1.6fr 1fr;gap:8mm;margin-top:7mm}
+.cv-health section{margin-bottom:6mm}.cv-health h2{color:var(--cv);display:flex;align-items:center;gap:3mm}
+.cv-health h2::before{content:"+";display:flex;align-items:center;justify-content:center;flex:none;width:6mm;height:6mm;border-radius:50%;background:var(--cv);color:#fff;font-size:12pt}
+.cv-health .chip{background:var(--cv-soft);color:var(--cv-dark)}.cv-health .bar i{background:var(--cv)}
+.cv-sales{padding:0;background:#fff}.cv-sales header{background:linear-gradient(120deg,var(--cv),#171321);color:#fff;padding:13mm 14mm 10mm;position:relative;overflow:hidden}
+.cv-sales header::after{content:"";position:absolute;right:-18mm;bottom:-30mm;width:70mm;height:70mm;border-radius:50%;background:#ffffff22}
+.cv-sales .photo{width:30mm;height:30mm;border-radius:50%;border:4px solid #ffffff66;float:right;margin-left:7mm;position:relative;z-index:1}
+.cv-sales h1{font-size:32pt;text-transform:uppercase;letter-spacing:-.01em}.cv-sales .role{font-size:14pt;font-weight:800;margin-top:2mm;color:#ffe9a8}
+.cv-sales .contact{margin-top:4mm;color:#ffffffdd;position:relative;z-index:1}
+.cv-sales .body{padding:9mm 14mm 12mm}.cv-sales section{margin-top:6mm}.cv-sales section:first-child{margin-top:0}
+.cv-sales h2{color:var(--cv);border-left:5px solid var(--cv);padding-left:3mm}
+.cv-sales .chip{background:var(--cv);color:#fff}.cv-sales .date{color:var(--cv)}
+.cv-academic{padding:16mm 17mm;font-family:Georgia,"Times New Roman",serif}
+.cv-academic header{text-align:center;padding-bottom:6mm;border-bottom:2.5px solid #222}
+.cv-academic .photo{width:26mm;height:26mm;border-radius:50%;display:block;margin:0 auto 4mm}
+.cv-academic h1{font-size:27pt;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+.cv-academic .role{color:var(--cv);font-size:12.5pt;margin-top:2mm}.cv-academic .contact{margin-top:3mm;color:#555;font-size:9.5pt}
+.cv-academic section{margin-top:7mm}.cv-academic h2{color:#222;border-bottom:1px solid #ccc;padding-bottom:2mm;letter-spacing:.18em}
+.cv-academic .entry-top h3{font-style:italic}.cv-academic .chip{border:1px solid #999;color:#333}
+.cv-banner{padding:0}.cv-banner header{background:var(--cv);color:#fff;padding:12mm 14mm;display:grid;grid-template-columns:42mm 1fr;gap:9mm;align-items:center}
+.cv-banner .photo{width:42mm;height:52mm;border-radius:4mm;border:3px solid #ffffff88}
+.cv-banner .nophoto{width:42mm;height:52mm;border-radius:4mm;background:#ffffff26;display:flex;align-items:center;justify-content:center;font-size:30pt;font-weight:900}
+.cv-banner h1{font-size:34pt}.cv-banner .role{font-size:14pt;font-weight:800;margin-top:2mm;color:#ffffffdd}
+.cv-banner .contact{margin-top:5mm;line-height:1.7;color:#ffffffee}
+.cv-banner .body{display:grid;grid-template-columns:1.6fr 1fr;gap:9mm;padding:9mm 14mm 12mm}
+.cv-banner section{margin-bottom:6mm}.cv-banner h2{color:var(--cv)}
+.cv-banner .chip{background:var(--cv-soft);color:var(--cv-dark)}.cv-banner .bar i{background:var(--cv)}
 .empty{color:#999;font-style:italic}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#171321;color:#fff;padding:11px 16px;border-radius:999px;box-shadow:0 12px 35px #0004;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -79,7 +143,7 @@ input[type=range]{width:100%;accent-color:var(--violet)}
  body[data-view=editor] .preview-wrap{display:none}body[data-view=preview] .editor{display:none}
  .top-actions .hide-mobile{display:none}.brand p{display:none}.stage{padding:10px}
 }
-@media(max-width:520px){.grid{grid-template-columns:1fr}.template-grid{grid-template-columns:1fr 1fr}.topbar{padding-left:12px;padding-right:12px}.btn{padding:9px 11px}.logo{width:38px;height:38px}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.template-grid{grid-template-columns:1fr 1fr;max-height:360px}.topbar{padding-left:12px;padding-right:12px}.btn{padding:9px 11px}.logo{width:38px;height:38px}}
 @media print{
  @page{size:A4;margin:0}html,body{background:#fff!important}.topbar,.editor,.preview-head,.footer-note,.toast{display:none!important}
  .layout{display:block;padding:0;margin:0;max-width:none}.preview-wrap{display:block!important;padding:0;border:0;box-shadow:none;overflow:visible}
@@ -123,11 +187,11 @@ input[type=range]{width:100%;accent-color:var(--violet)}
    <input id="importFile" type="file" accept="application/json,.json" hidden>
   </div>
 
-  <h2 class="section">Modèle et couleur</h2>
+  <h2 class="section">Modèle et couleur (12 modèles)</h2>
   <div class="template-grid" id="templateGrid"></div>
   <div class="color-row">
    <div><label for="colorInput">Couleur principale</label><input id="colorInput" type="color" value="#6d28d9"></div>
-   <p class="hint">La couleur s’applique immédiatement au modèle choisi. Le modèle minimaliste reste noir et blanc.</p>
+   <p class="hint">La couleur s’applique immédiatement au modèle choisi. Le modèle minimaliste reste noir et blanc ; les autres utilisent votre couleur.</p>
   </div>
 
   <h2 class="section">Identité</h2>
@@ -171,7 +235,15 @@ const TEMPLATES=[
  {id:"modern",name:"Moderne couleur",desc:"Colonne latérale, impact immédiat",swatch:"linear-gradient(90deg,#6d28d9 38%,#f3efff 38%)"},
  {id:"minimal",name:"Minimaliste",desc:"Noir, blanc, très lisible",swatch:"linear-gradient(180deg,#fff 62%,#111 62%)"},
  {id:"creative",name:"Créatif",desc:"Formes douces, esprit portfolio",swatch:"linear-gradient(135deg,#171321 55%,#ec4899 55%)"},
- {id:"classic",name:"Classique pro",desc:"Élégant et intemporel",swatch:"linear-gradient(180deg,#fff7ed,#d6b25e)"}
+ {id:"classic",name:"Classique pro",desc:"Élégant et intemporel",swatch:"linear-gradient(180deg,#fff7ed,#d6b25e)"},
+ {id:"sidebar",name:"Colonne sombre",desc:"Sidebar noire à droite",swatch:"linear-gradient(90deg,#fff 62%,#171321 62%)"},
+ {id:"timeline",name:"Timeline",desc:"Parcours en frise verticale",swatch:"linear-gradient(90deg,#fff 18%,#6d28d9 18%,#6d28d9 24%,#f3efff 24%)"},
+ {id:"serif",name:"Élégant serif",desc:"Typographie éditoriale raffinée",swatch:"linear-gradient(180deg,#fffdf8 55%,#d8cfc0 55%)"},
+ {id:"tech",name:"Tech / développeur",desc:"Fond sombre, esprit code",swatch:"linear-gradient(135deg,#0f172a 60%,#22c55e 60%)"},
+ {id:"health",name:"Santé / soignant",desc:"Doux, clair, rassurant",swatch:"linear-gradient(180deg,#ccfbf1,#fff)"},
+ {id:"sales",name:"Commercial dynamique",desc:"Bandeau fort, orienté résultats",swatch:"linear-gradient(120deg,#db2777,#171321)"},
+ {id:"academic",name:"Académique",desc:"Sobre, universitaire, centré",swatch:"linear-gradient(180deg,#fff 70%,#222 70%)"},
+ {id:"banner",name:"Photo plein bandeau",desc:"Grande photo, en-tête couleur",swatch:"linear-gradient(180deg,#6d28d9 42%,#fff 42%)"}
 ];
 function uid(){return "cv-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -375,6 +447,53 @@ function renderPreview(){
    <section><h2>Centres d’intérêt</h2>${interestsHtml(cv)}</section>${refsHtml(cv)?`<section><h2>Références</h2>${refsHtml(cv)}</section>`:""}</div>`;
  }else if(cv.template==="creative"){
   html=`<div class="cv cv-creative" style="${vars}"><header><div><h1>${esc(fullName(cv))}</h1><p class="role">${esc(cv.identity.role||"Poste visé")}</p><p style="margin-top:4mm">${contactHtml(cv,"<br>")}</p></div>${photoHtml(cv)}</header>
+   <div class="body"><div><section><h2>Profil</h2>${summaryHtml(cv)}</section><section><h2>Expériences</h2>${expHtml(cv)}</section><section><h2>Formations</h2>${eduHtml(cv)}</section></div>
+   <div><section><h2>Compétences</h2>${skillsHtml(cv,true)}</section><section><h2>Langues</h2>${langHtml(cv)}</section><section><h2>Centres d’intérêt</h2>${interestsHtml(cv)}</section>${refsHtml(cv)?`<section><h2>Références</h2>${refsHtml(cv)}</section>`:""}</div></div></div>`;
+ }else if(cv.template==="sidebar"){
+  html=`<div class="cv cv-sidebar" style="${vars}"><main><h1>${esc(fullName(cv))}</h1><p class="role">${esc(cv.identity.role||"Poste visé")}</p>
+   <section><h2>Profil</h2>${summaryHtml(cv)}</section><section><h2>Expériences</h2>${expHtml(cv)}</section>
+   <section><h2>Formations</h2>${eduHtml(cv)}</section></main>
+   <aside>${photoHtml(cv)}<h2>Contact</h2><p>${contactHtml(cv,"<br>")}</p>
+   <h2>Compétences</h2>${skillsHtml(cv,true)}<h2>Langues</h2>${langHtml(cv)}
+   <h2>Centres d’intérêt</h2>${interestsHtml(cv)}${refsHtml(cv)?`<h2>Références</h2>${refsHtml(cv)}`:""}</aside></div>`;
+ }else if(cv.template==="timeline"){
+  html=`<div class="cv cv-timeline" style="${vars}"><header>${photoHtml(cv)}<div><h1>${esc(fullName(cv))}</h1><p class="role">${esc(cv.identity.role||"Poste visé")}</p><p class="contact">${contactHtml(cv)}</p></div></header>
+   <section><h2>Profil</h2>${summaryHtml(cv)}</section>
+   <section><h2>Parcours professionnel</h2><div class="tl">${expHtml(cv)}</div></section>
+   <section><h2>Formations</h2><div class="tl">${eduHtml(cv)}</div></section>
+   <div class="cols"><section><h2>Compétences</h2>${skillsHtml(cv,false)}</section><section><h2>Langues</h2>${langHtml(cv)}</section></div>
+   <section><h2>Centres d’intérêt</h2>${interestsHtml(cv)}</section>${refsHtml(cv)?`<section><h2>Références</h2>${refsHtml(cv)}</section>`:""}</div>`;
+ }else if(cv.template==="serif"){
+  html=`<div class="cv cv-serif" style="${vars}"><header>${photoHtml(cv)}<div><h1>${esc(fullName(cv))}</h1><p class="role">${esc(cv.identity.role||"Poste visé")}</p><p class="contact">${contactHtml(cv)}</p></div></header>
+   <section><h2>Profil</h2>${summaryHtml(cv)}</section><section><h2>Expériences</h2>${expHtml(cv)}</section>
+   <section><h2>Formations</h2>${eduHtml(cv)}</section>
+   <div class="cols"><section><h2>Compétences</h2>${skillsHtml(cv,false)}</section><section><h2>Langues</h2>${langHtml(cv)}</section></div>
+   <section><h2>Centres d’intérêt</h2>${interestsHtml(cv)}</section>${refsHtml(cv)?`<section><h2>Références</h2>${refsHtml(cv)}</section>`:""}</div>`;
+ }else if(cv.template==="tech"){
+  html=`<div class="cv cv-tech" style="${vars}"><header><div><h1>${esc(fullName(cv))}</h1><p class="role">${esc(cv.identity.role||"Poste visé")}</p><p class="contact">${contactHtml(cv,"<br>")}</p></div>${photoHtml(cv)}</header>
+   <section><h2>profil</h2>${summaryHtml(cv)}</section><section><h2>expériences</h2>${expHtml(cv)}</section>
+   <section><h2>formations</h2>${eduHtml(cv)}</section>
+   <div class="cols"><section><h2>compétences</h2>${skillsHtml(cv,true)}</section><section><h2>langues</h2>${langHtml(cv)}</section></div>
+   <section><h2>centres d’intérêt</h2>${interestsHtml(cv)}</section>${refsHtml(cv)?`<section><h2>références</h2>${refsHtml(cv)}</section>`:""}</div>`;
+ }else if(cv.template==="health"){
+  html=`<div class="cv cv-health" style="${vars}"><header>${photoHtml(cv)}<div><h1>${esc(fullName(cv))}</h1><p class="role">${esc(cv.identity.role||"Poste visé")}</p><p class="contact">${contactHtml(cv)}</p></div></header>
+   <div class="body"><div><section><h2>Profil</h2>${summaryHtml(cv)}</section><section><h2>Expériences</h2>${expHtml(cv)}</section><section><h2>Formations</h2>${eduHtml(cv)}</section></div>
+   <div><section><h2>Compétences</h2>${skillsHtml(cv,true)}</section><section><h2>Langues</h2>${langHtml(cv)}</section><section><h2>Centres d’intérêt</h2>${interestsHtml(cv)}</section>${refsHtml(cv)?`<section><h2>Références</h2>${refsHtml(cv)}</section>`:""}</div></div></div>`;
+ }else if(cv.template==="sales"){
+  html=`<div class="cv cv-sales" style="${vars}"><header>${photoHtml(cv)}<h1>${esc(fullName(cv))}</h1><p class="role">${esc(cv.identity.role||"Poste visé")}</p><p class="contact">${contactHtml(cv)}</p></header>
+   <div class="body"><section><h2>Profil</h2>${summaryHtml(cv)}</section><section><h2>Expériences &amp; résultats</h2>${expHtml(cv)}</section>
+   <section><h2>Formations</h2>${eduHtml(cv)}</section>
+   <div class="cols"><section><h2>Compétences</h2>${skillsHtml(cv,false)}</section><section><h2>Langues</h2>${langHtml(cv)}</section></div>
+   <section><h2>Centres d’intérêt</h2>${interestsHtml(cv)}</section>${refsHtml(cv)?`<section><h2>Références</h2>${refsHtml(cv)}</section>`:""}</div></div>`;
+ }else if(cv.template==="academic"){
+  html=`<div class="cv cv-academic" style="${vars}"><header>${photoHtml(cv)}<h1>${esc(fullName(cv))}</h1><p class="role">${esc(cv.identity.role||"Poste visé")}</p><p class="contact">${contactHtml(cv)}</p></header>
+   <section><h2>Profil de recherche</h2>${summaryHtml(cv)}</section><section><h2>Formations</h2>${eduHtml(cv)}</section>
+   <section><h2>Expériences</h2>${expHtml(cv)}</section>
+   <div class="cols"><section><h2>Compétences</h2>${skillsHtml(cv,false)}</section><section><h2>Langues</h2>${langHtml(cv)}</section></div>
+   <section><h2>Centres d’intérêt</h2>${interestsHtml(cv)}</section>${refsHtml(cv)?`<section><h2>Références</h2>${refsHtml(cv)}</section>`:""}</div>`;
+ }else if(cv.template==="banner"){
+  const initials=esc(((cv.identity.firstName||" ")[0]||"")+(cv.identity.lastName||" ")[0]||"").toUpperCase();
+  html=`<div class="cv cv-banner" style="${vars}"><header>${cv.identity.photo?photoHtml(cv):`<div class="nophoto">${initials||"CV"}</div>`}<div><h1>${esc(fullName(cv))}</h1><p class="role">${esc(cv.identity.role||"Poste visé")}</p><p class="contact">${contactHtml(cv,"<br>")}</p></div></header>
    <div class="body"><div><section><h2>Profil</h2>${summaryHtml(cv)}</section><section><h2>Expériences</h2>${expHtml(cv)}</section><section><h2>Formations</h2>${eduHtml(cv)}</section></div>
    <div><section><h2>Compétences</h2>${skillsHtml(cv,true)}</section><section><h2>Langues</h2>${langHtml(cv)}</section><section><h2>Centres d’intérêt</h2>${interestsHtml(cv)}</section>${refsHtml(cv)?`<section><h2>Références</h2>${refsHtml(cv)}</section>`:""}</div></div></div>`;
  }else{
