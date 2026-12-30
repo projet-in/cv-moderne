@@ -78,3 +78,21 @@ assert.strictEqual(cv3.summary,elec.summary);
 assert.strictEqual(api2.normalizeCv({jobId:'electricien'}).jobId,'electricien');
 assert.strictEqual(api2.normalizeCv({jobId:'inconnu'}).jobId,'');
 console.log('postes tests OK ('+api2.JOBS.length+' postes)');
+
+// --- Compétences séparées, niveau optionnel (défaut 2026-12-30) ---
+const api3=new Function(core+';return{createBlank,toggleSkill,normalizeCv,splitSkillEntries,blankEntry};')();
+assert.strictEqual(api3.blankEntry('skills').level,null,'pas de niveau par défaut');
+const cv4=api3.createBlank('T4');
+api3.toggleSkill(cv4,'Accueil et écoute client',true);
+api3.toggleSkill(cv4,'Sens du contact',true);
+api3.toggleSkill(cv4,'Ponctualité',true);
+assert.deepStrictEqual(cv4.skills.map(s=>s.name),['Accueil et écoute client','Sens du contact','Ponctualité'],'une entrée par compétence cochée');
+assert(cv4.skills.every(s=>s.level===null),'aucun pourcentage par défaut');
+// migration d'une compétence fusionnée à virgules (capture David)
+const mig=api3.normalizeCv({skills:[{name:'accueil et écoute client, sens du contact, rangement et mise en rayon, travail en équipe, ponctualité.',level:80}]});
+assert.deepStrictEqual(mig.skills.map(s=>s.name),['Accueil et écoute client','Sens du contact','Rangement et mise en rayon','Travail en équipe','Ponctualité']);
+assert(mig.skills.every(s=>s.level===null),'le 80 % par défaut disparaît');
+// niveau explicitement réglé conservé, 80 ancien défaut retiré, doublons fusionnés
+const mig2=api3.normalizeCv({skills:[{name:'Excel',level:92},{name:'Rigueur',level:80},{name:'excel',level:50}]});
+assert.deepStrictEqual(mig2.skills,[{name:'Excel',level:92},{name:'Rigueur',level:null}]);
+console.log('compétences tests OK (séparées, niveau optionnel, migration)');

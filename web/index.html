@@ -268,7 +268,7 @@ function lines(v){return String(v||"").split(/\r?\n/).map(s=>s.trim()).filter(Bo
 function blankEntry(kind){
  if(kind==="experiences")return{title:"",company:"",place:"",start:"",end:"",current:false,bullets:""};
  if(kind==="education")return{title:"",school:"",place:"",start:"",end:"",details:""};
- if(kind==="skills")return{name:"",level:80};
+ if(kind==="skills")return{name:"",level:null};
  if(kind==="languages")return{name:"",level:"Courant"};
  if(kind==="references")return{name:"",role:"",contact:""};
  return{};
@@ -334,7 +334,7 @@ function searchJobs(q){const n=normText(q);if(!n)return JOBS.slice();return JOBS
 function hasNamed(list,name){return list.some(x=>normText(x.name)===normText(name))}
 function toggleSkill(cv,name,on){
  const i=cv.skills.findIndex(x=>normText(x.name)===normText(name));
- if(on){if(i<0){const empty=cv.skills.find(x=>!String(x.name||"").trim());if(empty){empty.name=name;empty.level=80}else cv.skills.push({name:name,level:80})}}
+ if(on){if(i<0){const empty=cv.skills.find(x=>!String(x.name||"").trim());if(empty){empty.name=name;empty.level=null}else cv.skills.push({name:name,level:null})}}
  else if(i>=0)cv.skills.splice(i,1);
  return cv;
 }
@@ -370,6 +370,23 @@ function moveItem(arr,index,dir){
  if(index<0||j<0||index>=arr.length||j>=arr.length)return arr;
  const t=arr[index];arr[index]=arr[j];arr[j]=t;return arr;
 }
+function splitSkillEntries(cv){
+ const out=[],seen=new Set();
+ (cv.skills||[]).forEach(s=>{
+  const raw=String((s&&s.name)||"").trim();
+  let level=(s&&typeof s.level==="number"&&s.level!==80)?s.level:null;
+  const parts=raw.split(/[,;\n]/).map(x=>x.trim().replace(/\.+$/,"")).filter(Boolean);
+  if(parts.length>1)level=null;
+  (parts.length?parts:[""]).forEach(part=>{
+   const name=part?part.charAt(0).toUpperCase()+part.slice(1):"";
+   const k=normText(name);
+   if(name&&seen.has(k))return;
+   if(name)seen.add(k);
+   out.push({name:name,level:name?level:null});
+  });
+ });
+ cv.skills=out;return cv;
+}
 function normalizeCv(raw){
  if(!raw||typeof raw!=="object")throw new Error("CV invalide");
  const base=createBlank(typeof raw.name==="string"?raw.name:"CV importé");
@@ -382,6 +399,7 @@ function normalizeCv(raw){
  cv.interests=Array.isArray(cv.interests)?cv.interests.filter(x=>typeof x==="string"):[];
  cv.jobId=typeof cv.jobId==="string"&&findJob(cv.jobId)?cv.jobId:"";
  cv.customJob=typeof cv.customJob==="string"?cv.customJob:"";
+ splitSkillEntries(cv);
  return cv;
 }
 function parseImport(text){
@@ -440,14 +458,14 @@ const listDefs={
   ["title","Poste","text"],["company","Entreprise","text"],["place","Lieu","text"],["start","Début","month"],["end","Fin","month"],["bullets","Missions (une par ligne)","textarea"]]},
  education:{title:"Formations",add:"+ Ajouter une formation",fields:[
   ["title","Diplôme / formation","text"],["school","École / organisme","text"],["place","Lieu","text"],["start","Début","month"],["end","Fin","month"],["details","Détails","textarea"]]},
- skills:{title:"Compétences",add:"+ Ajouter une compétence",fields:[["name","Compétence","text"],["level","Niveau (%)","range"]]},
+ skills:{title:"Compétences",add:"+ Ajouter une compétence",fields:[["name","Compétence","text"],["level","Niveau (optionnel)","range"]]},
  languages:{title:"Langues",add:"+ Ajouter une langue",fields:[["name","Langue","text"],["level","Niveau","select"]]},
  references:{title:"Références (optionnel)",add:"+ Ajouter une référence",fields:[["name","Nom","text"],["role","Fonction / lien","text"],["contact","Contact","text"]]}
 };
 function fieldHtml(kind,index,key,label,type,value){
  const attrs=`data-list="${kind}" data-index="${index}" data-key="${key}"`;
  if(type==="textarea")return`<div class="field full"><label>${label}</label><textarea ${attrs}>${esc(value||"")}</textarea></div>`;
- if(type==="range")return`<div class="field"><label>${label} : <span>${Number(value)||0}</span> %</label><input type="range" min="0" max="100" step="5" ${attrs} value="${Number(value)||0}"></div>`;
+ if(type==="range"){const has=typeof value==="number";return`<div class="field"><label>${label} : <span>${has?value+" %":"non affiché"}</span></label><input type="range" min="0" max="100" step="5" ${attrs} value="${has?value:50}">${has?`<button class="icon-btn" type="button" data-clear-level="${index}" style="width:auto;padding:0 10px;font-size:12px">Ne pas afficher</button>`:""}</div>`}
  if(type==="select"){
   const opts=["Débutant","Élémentaire","Intermédiaire","Courant","Avancé","Bilingue","Langue maternelle"];
   return`<div class="field"><label>${label}</label><select ${attrs}>${opts.map(o=>`<option ${o===value?"selected":""}>${o}</option>`).join("")}</select></div>`;
@@ -498,7 +516,7 @@ function renderJobPanel(){
  if(!job){panel.innerHTML='<div class="job-panel"><p class="hint" style="margin:0">Choisissez un poste ci-dessus : ses compétences, qualités, missions types et formations courantes apparaîtront ici en cases à cocher.</p></div>';return}
  const expOpts=cv.experiences.map((e,i)=>'<option value="'+i+'">'+esc(e.title||e.company||("Expérience "+(i+1)))+"</option>").join("");
  panel.innerHTML='<div class="job-panel"><h3 style="margin-top:0">Propositions pour : '+esc(job.title)+'</h3>'
-  +'<p class="hint">Cochez ce qui vous correspond. Les compétences cochées arrivent dans la section Compétences, où vous réglez leur niveau. Les qualités cochées y sont ajoutées aussi.</p>'
+  +'<p class="hint">Cochez ce qui vous correspond. Chaque compétence ou qualité cochée devient une entrée séparée dans la section Compétences, sans pourcentage par défaut (niveau réglable ensuite si vous le souhaitez).</p>'
   +checkGroup("Compétences","skill",job.skills,v=>hasNamed(cv.skills,v))
   +checkGroup("Qualités","quality",job.qualities,v=>hasNamed(cv.skills,v))
   +'<h3>Missions types d’expérience</h3><div class="field"><label for="missionTarget">Ajouter les missions cochées à</label><select id="missionTarget">'+(expOpts||'<option value="0">Nouvelle expérience</option>')+"</select></div>"
@@ -531,8 +549,10 @@ function eduHtml(cv){
 function skillsHtml(cv,bars){
  const items=cv.skills.filter(s=>s.name);
  if(!items.length)return'<p class="empty">Vos compétences</p>';
- if(bars)return items.map(s=>`<div class="skill"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(s.name)}</span><b>${Number(s.level)||0}%</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,Number(s.level)||0))}%;background:var(--cv)"></i></div></div>`).join("");
- return`<div class="chips">${items.map(s=>`<span class="chip">${esc(s.name)}${s.level?" · "+Number(s.level)+"%":""}</span>`).join("")}</div>`;
+ if(bars)return items.map(s=>typeof s.level==="number"
+  ?`<div class="skill"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(s.name)}</span><b>${s.level}%</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,s.level))}%;background:var(--cv)"></i></div></div>`
+  :`<div class="skill"><span>${esc(s.name)}</span></div>`).join("");
+ return`<div class="chips">${items.map(s=>`<span class="chip">${esc(s.name)}${typeof s.level==="number"?" · "+s.level+"%":""}</span>`).join("")}</div>`;
 }
 function langHtml(cv){
  const items=cv.languages.filter(l=>l.name);
@@ -646,12 +666,13 @@ document.addEventListener("input",e=>{
  else if(t.matches("[data-list]")){
   const item=cv[t.dataset.list][Number(t.dataset.index)];if(!item)return;
   item[t.dataset.key]=t.type==="checkbox"?t.checked:(t.type==="range"?Number(t.value):t.value);
-  if(t.type==="range"&&t.previousElementSibling)t.previousElementSibling.querySelector("span").textContent=t.value;
+  if(t.type==="range"&&t.previousElementSibling)t.previousElementSibling.querySelector("span").textContent=t.value+" %";
   renderPreview();save(false);
  }
 });
 document.addEventListener("change",e=>{
  if(e.target.matches("[data-list][data-key=current]")){renderLists();renderPreview();save(false)}
+ else if(e.target.matches('[data-list="skills"][data-key="name"]')){splitSkillEntries(activeCv());renderLists();renderJobPanel();renderPreview();save(false)}
 });
 document.addEventListener("click",e=>{
  const cv=activeCv();
@@ -661,6 +682,8 @@ document.addEventListener("click",e=>{
  if(add){cv[add.dataset.add].push(blankEntry(add.dataset.add));refresh(true);return}
  const del=e.target.closest("[data-delete]");
  if(del){const[k,i]=del.dataset.delete.split(":");cv[k].splice(Number(i),1);refresh(true);return}
+ const cl=e.target.closest("[data-clear-level]");
+ if(cl){const it=cv.skills[Number(cl.dataset.clearLevel)];if(it)it.level=null;renderLists();renderPreview();save(false);return}
  const mv=e.target.closest("[data-move]");
  if(mv){const[k,i,d]=mv.dataset.move.split(":");moveItem(cv[k],Number(i),Number(d));refresh(true)}
 });
